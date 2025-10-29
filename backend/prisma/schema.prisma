@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       Int       @id @default(autoincrement())
+  token    String    @unique
+  username String    @unique
+  password String
+  email    String    @unique
+  bookings Booking[]
+}
+
+model Booking {
+  id        Int      @id @default(autoincrement())
+  user_id   Int
+  car_id    Int
+  from_date DateTime
+  to_date   DateTime
+
+  user User @relation(fields: [user_id], references: [id])
+  car  Car  @relation(fields: [car_id], references: [id])
+}
+
+model Car {
+  id          Int     @id @default(autoincrement())
+  available   Boolean
+  model       String
+  brand       String
+  year        Int
+  daily_price Float
+
+  bookings Booking[]
+}
