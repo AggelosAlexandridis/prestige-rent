@@ -1,7 +1,9 @@
 import Router from './routes/Router';
-import { View, StyleSheet } from 'react-native-web';
+import { StyleSheet, View } from 'react-native-web';
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 export default function App() {
+  EStyleSheet.build({});
   return (
     <View style={styles.container}>
       <Router />

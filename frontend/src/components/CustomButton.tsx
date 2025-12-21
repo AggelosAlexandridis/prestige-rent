@@ -1,4 +1,5 @@
-import { Pressable, Text, StyleSheet } from 'react-native-web';
+import { Pressable, StyleSheet, Text } from 'react-native-web';
+import Config from '../Utils/Config';
 
 interface Props {
   onPress: () => void;
@@ -17,7 +18,7 @@ export default function Button(props: Props) {
 
 const styles = StyleSheet.create({
   button: {
-    backgroundColor: '#006fff',
+    backgroundColor: Config.PRIMARY_COLOR,
     width: 160,
     height: 40,
     justifyContent: 'center',
