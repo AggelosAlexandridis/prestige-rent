@@ -1,28 +1,12 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native-web';
+import { StyleSheet, View } from 'react-native-web';
 import { useNavigate } from 'react-router-dom';
-import Navbar from '../components/Navbar';
 
 export default function Home() {
   const navigate = useNavigate();
 
   return (
     <>
-      <Navbar title={'test'} />
-      <View style={styles.container}>
-        <Text style={styles.title}>Prestige Rent Dashboard</Text>
-
-        <Pressable style={styles.button} onPress={() => navigate('/cars')}>
-          <Text style={styles.buttonText}>View Cars</Text>
-        </Pressable>
-
-        <Pressable style={styles.button} onPress={() => navigate('/booking')}>
-          <Text style={styles.buttonText}>Your Bookings</Text>
-        </Pressable>
-
-        <Pressable style={styles.button} onPress={() => navigate('/profile')}>
-          <Text style={styles.buttonText}>Profile</Text>
-        </Pressable>
-      </View>
+      <View style={styles.container}></View>
     </>
   );
 }

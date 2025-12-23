@@ -1,10 +1,25 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import Dashboard from '../screens/Dashboard';
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import Login from '../screens/Login';
 import Register from '../screens/Register';
+import { View } from 'react-native-web';
+import Dashboard from '../screens/Dashboard';
+import Cars from '../screens/Cars';
+import Header from '../components/Header/Header';
+
+function ProtectedLayout() {
+  return (
+    <View style={{ flex: 1 }}>
+      <Header />
+      <View style={{ flex: 1 }}>
+        <Outlet />
+      </View>
+    </View>
+  );
+}
 
 const isLoggedIn = () => {
-  return localStorage.getItem('token') !== null;
+  const token = localStorage.getItem('token');
+  return !!token && token != 'undefined';
 };
 
 function ProtectedRoutes({ children }: any) {
@@ -19,13 +34,15 @@ export default function Router() {
     <BrowserRouter>
       <Routes>
         <Route
-          path="/"
           element={
             <ProtectedRoutes>
-              <Dashboard />
+              <ProtectedLayout />
             </ProtectedRoutes>
           }
-        />
+        >
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/cars" element={<Cars />} />
+        </Route>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
       </Routes>

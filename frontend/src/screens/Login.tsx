@@ -5,7 +5,7 @@ import WidthWrapper from '../components/WidthWrapper';
 import Button from '../components/CustomButton';
 import { useState } from 'react';
 import ErrorPopup from '../components/popups/ErrorPopup';
-import Api from '../Utils/Api';
+import Api, { useAppMutation } from '../Utils/Api';
 import { useNavigate } from 'react-router-dom';
 
 export default function Login() {
@@ -13,28 +13,33 @@ export default function Login() {
 
   const [popupVisible, setPopupVisible] = useState(false);
 
-  const form = useForm({
+  const loginMut = useAppMutation({
+    path: 'login',
+    mutationOptions: {
+      onSuccess: (result: any) => {
+        console.log(result);
+        localStorage.setItem('token', result?.token);
+        Api.defaults.headers.common.Authorization = 'Bearer ' + result?.token;
+        reset();
+        navigate('/');
+      },
+      onError: (error: any) => {
+        console.log('Error', error);
+        setPopupVisible(true);
+      },
+    },
+  });
+
+  const { reset, control, handleSubmit } = useForm({
     defaultValues: {
       emailOrUsername: '',
       password: '',
     },
   });
 
-  const submit = async () => {
-    console.log(form.getValues());
-    const values = form.getValues();
-    if (values.emailOrUsername.length <= 0 || values.password.length <= 0) {
-      setPopupVisible(true);
-    }
-
-    form.reset();
-    const res = await Api.post('users/login', values);
-    console.log(res);
-
-    if (res.status === 200) {
-      localStorage.setItem('token', res?.token);
-      navigate('/');
-    }
+  const onError = (data: any) => {
+    setPopupVisible(true);
+    console.log('ERROR', data);
   };
 
   return (
@@ -44,7 +49,7 @@ export default function Login() {
           <Text style={styles.header}>{'Login'}</Text>
           <View style={styles.inputsWrapper}>
             <Controller
-              control={form.control}
+              control={control}
               name={'emailOrUsername'}
               rules={{ required: 'Email or Username is required' }}
               render={({ field: { onChange, value } }) => (
@@ -58,7 +63,7 @@ export default function Login() {
             />
 
             <Controller
-              control={form.control}
+              control={control}
               name={'password'}
               rules={{ required: 'Email or Username is required' }}
               render={({ field: { onChange, value } }) => (
@@ -72,7 +77,7 @@ export default function Login() {
             />
           </View>
           <View style={styles.buttonWrapper}>
-            <Button text={'Submit'} onPress={submit} />
+            <Button text={'Submit'} onPress={handleSubmit(loginMut.mutate, onError)} />
             <Text style={styles.footerText} onPress={() => navigate('/register')}>
               {"Don't have an account? Sign up."}
             </Text>

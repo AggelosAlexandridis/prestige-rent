@@ -5,7 +5,7 @@ import WidthWrapper from '../components/WidthWrapper';
 import Button from '../components/CustomButton';
 import { useState } from 'react';
 import ErrorPopup from '../components/popups/ErrorPopup';
-import Api from '../Utils/Api';
+import { useAppMutation } from '../Utils/Api';
 import { useNavigate } from 'react-router-dom';
 
 export default function Register() {
@@ -13,7 +13,21 @@ export default function Register() {
 
   const [popupVisible, setPopupVisible] = useState(false);
 
-  const form = useForm({
+  const regMut = useAppMutation({
+    path: 'register',
+    mutationOptions: {
+      onSuccess: () => {
+        reset();
+        navigate('/login');
+      },
+      onError: (error: any) => {
+        console.log('Error', error);
+        setPopupVisible(true);
+      },
+    },
+  });
+
+  const { reset, control, handleSubmit } = useForm({
     defaultValues: {
       email: '',
       username: '',
@@ -21,20 +35,9 @@ export default function Register() {
     },
   });
 
-  const submit = async () => {
-    console.log(form.getValues());
-    const values = form.getValues();
-    if (values.email.length <= 0 || values.username.length <= 0 || values.password.length <= 0) {
-      setPopupVisible(true);
-    }
-
-    form.reset();
-    const res = await Api.post('users/register', values);
-    console.log(res);
-
-    if (res.status === 200) {
-      navigate('/login');
-    }
+  const onError = (data: any) => {
+    setPopupVisible(true);
+    console.log('ERROR', data);
   };
 
   return (
@@ -44,7 +47,7 @@ export default function Register() {
           <Text style={styles.header}>{'Register'}</Text>
           <View style={styles.inputsWrapper}>
             <Controller
-              control={form.control}
+              control={control}
               name={'email'}
               rules={{ required: 'Email is required' }}
               render={({ field: { onChange, value } }) => (
@@ -58,7 +61,7 @@ export default function Register() {
             />
 
             <Controller
-              control={form.control}
+              control={control}
               name={'username'}
               rules={{ required: 'Username is required' }}
               render={({ field: { onChange, value } }) => (
@@ -72,7 +75,7 @@ export default function Register() {
             />
 
             <Controller
-              control={form.control}
+              control={control}
               name={'password'}
               rules={{ required: 'Email or Username is required' }}
               render={({ field: { onChange, value } }) => (
@@ -86,7 +89,7 @@ export default function Register() {
             />
           </View>
           <View style={styles.buttonWrapper}>
-            <Button text={'Submit'} onPress={submit} />
+            <Button text={'Submit'} onPress={handleSubmit(regMut.mutate, onError)} />
             <Text style={styles.footerText} onPress={() => navigate('/login')}>
               {'Already have an account? Login.'}
             </Text>

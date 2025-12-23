@@ -1,144 +1,127 @@
-import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
+import axios from 'axios';
 import Config from './Config';
+import { QueryClient, useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
 
-type QueryParams = Record<string, string | number | boolean>;
-type UrlParams = Record<string, string | number>;
+const Api = axios.create({
+  baseURL: Config.API_BASE_URL,
+  timeout: 60000,
+});
 
-export interface ApiResponse<T> {
-  data: T | null;
-  status: number | null;
-  loading: boolean;
-  error: any;
-}
+Api.interceptors.request.use(config => {
+  // const token = localStorage.getItem('token');
+  // if (token) {
+  //   config.headers.Authorization = `Bearer ${token}`;
+  // }
+  config.headers.Token = Config.API_TOKEN;
+  return config;
+});
 
-class Api {
-  private axiosInstance: AxiosInstance;
+export default Api;
 
-  constructor(baseURL: string = Config.API_BASE_URL) {
-    this.axiosInstance = axios.create({
-      baseURL,
-      headers: {
-        'Content-Type': 'application/json',
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      queryFn: async ({ queryKey }) => {
+        if (typeof queryKey[0] === 'string') {
+          const reqConfig = typeof queryKey[1] === 'object' ? { params: queryKey[1] } : undefined;
+          return (await Api.get(queryKey[0], reqConfig)).data?.data;
+        }
+        return null;
       },
-    });
-  }
+      retry: 1,
+      gcTime: 1000 * 60 * 60 * 24 * 7,
+      staleTime: 1000 * 60 * 20,
+    },
+  },
+});
 
-  async get<T>(
-    path: string,
-    options?: {
-      queryParams?: QueryParams;
-      urlParams?: UrlParams;
-      config?: AxiosRequestConfig;
-    }
-  ): Promise<ApiResponse<T>> {
-    const url = this.buildUrl(path, options?.urlParams);
-    const response: ApiResponse<T> = { data: null, status: null, loading: true, error: null };
-    try {
-      const res: AxiosResponse<T> = await this.axiosInstance.get(url, {
-        params: options?.queryParams,
-        ...options?.config,
-      });
-      response.data = res.data;
-      response.status = res.status;
-    } catch (err) {
-      response.error = err;
-      response.status = err?.response?.status ?? null;
-    } finally {
-      response.loading = false;
-    }
-    return response;
-  }
-
-  async post<T>(
-    path: string,
-    body?: any,
-    options?: {
-      queryParams?: QueryParams;
-      urlParams?: UrlParams;
-      config?: AxiosRequestConfig;
-    }
-  ): Promise<ApiResponse<T>> {
-    const url = this.buildUrl(path, options?.urlParams);
-    const response: ApiResponse<T> = { data: null, status: null, loading: true, error: null };
-    try {
-      const res: AxiosResponse<T> = await this.axiosInstance.post(url, body, {
-        params: options?.queryParams,
-        ...options?.config,
-      });
-      response.data = res.data;
-      response.status = res.status;
-    } catch (err) {
-      response.error = err;
-      response.status = err?.response?.status ?? null;
-    } finally {
-      response.loading = false;
-    }
-    return response;
-  }
-
-  async put<T>(
-    path: string,
-    body?: any,
-    options?: {
-      queryParams?: QueryParams;
-      urlParams?: UrlParams;
-      config?: AxiosRequestConfig;
-    }
-  ): Promise<ApiResponse<T>> {
-    const url = this.buildUrl(path, options?.urlParams);
-    const response: ApiResponse<T> = { data: null, status: null, loading: true, error: null };
-    try {
-      const res: AxiosResponse<T> = await this.axiosInstance.put(url, body, {
-        params: options?.queryParams,
-        ...options?.config,
-      });
-      response.data = res.data;
-      response.status = res.status;
-    } catch (err) {
-      response.error = err;
-      response.status = err?.response?.status ?? null;
-    } finally {
-      response.loading = false;
-    }
-    return response;
-  }
-
-  async delete<T>(
-    path: string,
-    options?: {
-      queryParams?: QueryParams;
-      urlParams?: UrlParams;
-      config?: AxiosRequestConfig;
-    }
-  ): Promise<ApiResponse<T>> {
-    const url = this.buildUrl(path, options?.urlParams);
-    const response: ApiResponse<T> = { data: null, status: null, loading: true, error: null };
-    try {
-      const res: AxiosResponse<T> = await this.axiosInstance.delete(url, {
-        params: options?.queryParams,
-        ...options?.config,
-      });
-      response.data = res.data;
-      response.status = res.status;
-    } catch (err) {
-      response.error = err;
-      response.status = err?.response?.status ?? null;
-    } finally {
-      response.loading = false;
-    }
-    return response;
-  }
-
-  private buildUrl(path: string, urlParams?: UrlParams) {
-    if (!urlParams) return path;
-    return path.replace(/:([a-zA-Z0-9_]+)/g, (_, key) => {
-      if (urlParams[key] === undefined) {
-        throw new Error(`Missing URL param: ${key}`);
+export function useAppQuery({ path = '', params = {}, queryOptions = {} }) {
+  const query = useQuery({
+    queryFn: async () => {
+      if (path) {
+        return (
+          await Api.get(`${path}`, {
+            params: { ...params },
+          })
+        ).data;
       }
-      return encodeURIComponent(String(urlParams[key]));
-    });
-  }
+      return null;
+    },
+    enabled: !!path,
+    queryKey: [...path?.split?.('/'), params],
+    refetchOnWindowFocus: false,
+    ...queryOptions,
+  });
+  return {
+    ...query,
+    data: query.data?.data,
+    totalCount: query.data?.totalCount,
+  };
 }
 
-const api = new Api();
-export default api;
+export function useAppInfinityQuery({ path = '', params = {}, queryOptions = {} }) {
+  const query = useInfiniteQuery({
+    queryFn: async ({ pageParam }) => {
+      if (!!path) {
+        return (
+          await Api.get(`${path}`, {
+            params: {
+              ...params,
+              page: pageParam,
+              per_page: queryOptions?.per_page || Config.per_page,
+            },
+          })
+        ).data;
+      }
+      return null;
+    },
+    enabled: !!path,
+    initialPageParam: 0,
+    queryKey: path ? [...path?.split?.('/'), 'infinity', params] : null,
+    getNextPageParam: (lastPage, allPages, lastPageParam, allPageParams) =>
+      !lastPage?.data?.length ? null : lastPageParam + 1,
+    refetchOnWindowFocus: false,
+    ...queryOptions,
+  });
+  return {
+    ...query,
+    data: query.data?.pages?.map?.(j => j?.data)?.flat?.(1),
+    totalCount: query.data?.pages?.[0]?.totalCount,
+  };
+}
+
+type MutationType = {
+  path: string;
+  method?: 'post' | 'put' | 'delete' | 'get';
+  params?: any;
+  data?: any;
+  headers?: any;
+  mutationOptions?: any;
+};
+
+export function useAppMutation(options: MutationType) {
+  const method = options.method || 'post';
+
+  return useMutation({
+    mutationFn: async (newData: any) => {
+      if (options.path) {
+        return (
+          await Api[method](
+            `${typeof options.path === 'function' ? options.path(newData) : options.path}`,
+            newData || options.data,
+            { params: options.params, headers: options.headers }
+          )
+        ).data;
+      }
+      return null;
+    },
+    ...(options.mutationOptions || {}),
+  });
+}
+
+export const asyncStoragePersister = createAsyncStoragePersister({
+  storage: AsyncStorage,
+  key: 'offline_cache',
+});

@@ -1,13 +1,23 @@
 import Router from './routes/Router';
 import { StyleSheet, View } from 'react-native-web';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
+import { asyncStoragePersister, queryClient } from './Utils/Api';
 
 export default function App() {
   EStyleSheet.build({});
   return (
-    <View style={styles.container}>
-      <Router />
-    </View>
+    <PersistQueryClientProvider
+      client={queryClient}
+      persistOptions={{
+        persister: asyncStoragePersister,
+        maxAge: 1000 * 60 * 60 * 24 * 7,
+      }}
+    >
+      <View style={styles.container}>
+        <Router />
+      </View>
+    </PersistQueryClientProvider>
   );
 }
 

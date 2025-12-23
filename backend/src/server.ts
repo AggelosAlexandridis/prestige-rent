@@ -1,7 +1,8 @@
 import Fastify from "fastify"
 import cors from '@fastify/cors'
 import jwt from '@fastify/jwt'
-import userRoutes from "./routes/userRoutes";
+import globalRoutes from "./routes/globalRoutes";
+import account from "./routes/account";
 
 async function startServer() {
     const fastify = Fastify({logger: true});
@@ -19,7 +20,8 @@ async function startServer() {
     })
 
     // Routes
-    await fastify.register(userRoutes, {prefix: '/api/users'});
+    await fastify.register(globalRoutes, {prefix: '/api'});
+    await fastify.register(account, {prefix: '/api/account'});
 
     fastify.ready(err => {
         if (err) throw err;

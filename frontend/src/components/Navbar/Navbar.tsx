@@ -1,8 +1,10 @@
 import { ReactNode } from 'react';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Image, Pressable, View } from 'react-native-web';
-import logo from '../assets/react.svg';
-import Config from '../Utils/Config';
+import logo from '../../assets/logo.png';
+import Config from '../../Utils/Config';
+import AccountDropdown from '../Header/Account';
+import { useNavigate } from 'react-router-dom';
 
 interface Props {
   leftHeader?: ReactNode;
@@ -11,21 +13,24 @@ interface Props {
 }
 
 export default function Navbar(props: Props) {
-  // const navigation = useNavigation();
-
+  const navigate = useNavigate();
   return (
     <View style={styles.container}>
-      <View style={styles.leftSide}>
+      <View style={styles.side}>
         <Pressable
           style={styles.homeButton}
           onPress={() => {
-            console.log('GO BACK TO HOME');
+            navigate('/');
           }}
         >
           <Image source={{ uri: logo }} style={styles.logo} />
         </Pressable>
+        {props?.leftHeader}
       </View>
-      <View style={styles.rightSide}></View>
+      <View style={styles.side}>
+        {props?.rightHeader}
+        <AccountDropdown />
+      </View>
     </View>
   );
 }
@@ -35,21 +40,30 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     height: 60,
     backgroundColor: Config.PRIMARY_COLOR,
+    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 12,
+    paddingHorizontal: 20,
+    position: 'relative',
+    zIndex: 1000,
   },
-  leftSide: {
+  side: {
     flexDirection: 'row',
+    gap: 5,
     alignItems: 'center',
   },
   homeButton: {
     padding: 8,
   },
   logo: {
+    borderRadius: 26,
     width: 36,
     height: 36,
+    resizeMode: 'cover',
+    transform: [{ scale: 1.2 }],
   },
-  rightSide: {
-    flex: 1,
+  account: {
+    width: 36,
+    height: 36,
+    resizeMode: 'contain',
   },
 });

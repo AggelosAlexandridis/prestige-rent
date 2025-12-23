@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { View, TextInput, Text, Pressable, StyleSheet, TextInputProps } from 'react-native-web';
+import React, { useEffect, useState } from 'react';
+import { StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native-web';
 
 interface Props extends TextInputProps {
   label: string;
@@ -11,6 +11,7 @@ interface Props extends TextInputProps {
   error?: boolean;
   style?: any;
   textStyle?: any;
+  isRequired?: boolean;
 }
 
 export default function FloatingLabelInput(props: Props) {
@@ -35,7 +36,9 @@ export default function FloatingLabelInput(props: Props) {
     <View style={[styles.container(props.error), props.style]}>
       {props.icon && <View>{props.icon}</View>}
 
-      <Text style={[styles.label, isFloating ? styles.labelFloating : {}]}>{props.label}</Text>
+      <Text style={[styles.label, isFloating ? styles.labelFloating : {}]}>
+        {props.label + ` ${props?.isRequired ?? '*'}`}
+      </Text>
 
       <TextInput
         {...props}
