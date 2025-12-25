@@ -1,4 +1,4 @@
-import { View, Modal, Pressable, StyleSheet, Text } from 'react-native-web';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
 interface Props {
   onClose: () => void;

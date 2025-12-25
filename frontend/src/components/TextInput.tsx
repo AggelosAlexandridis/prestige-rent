@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native-web';
+import { StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
 
 interface Props extends TextInputProps {
   label: string;

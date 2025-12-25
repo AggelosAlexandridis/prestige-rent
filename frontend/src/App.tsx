@@ -1,5 +1,5 @@
 import Router from './routes/Router';
-import { StyleSheet, View } from 'react-native-web';
+import { StyleSheet, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { asyncStoragePersister, queryClient } from './Utils/Api';
@@ -25,6 +25,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     width: '100%',
-    height: '100vh',
+    height: '100%',
   },
 });

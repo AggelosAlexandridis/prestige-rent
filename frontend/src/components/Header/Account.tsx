@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { Image, Pressable, Text, View } from 'react-native-web';
+import { Image, Pressable, Text, View } from 'react-native';
 import { useNavigate } from 'react-router-dom';
-import { useAppMutation, useAppQuery } from '../../Utils/Api';
+import { useAppQuery } from '../../Utils/Api';
 import accountImage from '../../assets/account.svg';
 
-export default function AccountDropdown() {
+export default function Account() {
   const navigate = useNavigate();
 
   const account = useAppQuery({
@@ -16,55 +16,18 @@ export default function AccountDropdown() {
     console.log('ACC', account.data);
   }, [account]);
 
-  const logoutMut = useAppMutation({
-    path: 'logout',
-    mutationOptions: {
-      onSuccess: () => {
-        localStorage.clear();
-        navigate('/login');
-      },
-      onError: (error: any) => {
-        console.log('Error', error);
-      },
-    },
-  });
-
   return (
-    <View styles={styles.container}>
+    <View style={styles.container}>
       <View style={styles.accountWrapper}>
         <Pressable style={styles.homeButton} onPress={() => {}}>
-          <Image source={{ uri: accountImage }} style={styles.account} />
+          <Image
+            source={{ uri: account?.data?.profile_image || accountImage }}
+            style={styles.account}
+          />
         </Pressable>
         <Text style={styles.accountNameText}>{account?.data?.username}</Text>
       </View>
     </View>
-    // <>
-    //   {open && <Pressable style={styles.overlay} onPress={() => setOpen(false)} />}
-    //
-    //   <View style={styles.wrapper}>
-    //     <Pressable style={styles.homeButton} onPress={() => setOpen(o => !o)}>
-    //       <Image source={{ uri: account }} style={styles.account} />
-    //     </Pressable>
-    //
-    //     {open && (
-    //       <View style={styles.dropdown}>
-    //
-    //
-    //         <Pressable
-    //           style={styles.item}
-    //           onPress={() => {
-    //             console.log('LOGOUT');
-    //             setOpen(false);
-    //             logoutMut.mutate();
-    //           }}
-    //         >
-    //           <Text style={styles.logoutText}>Logout</Text>
-    //           <Image source={{ uri: logout }} style={styles.logoutImage} />
-    //         </Pressable>
-    //       </View>
-    //     )}
-    //   </View>
-    // </>
   );
 }
 
@@ -93,7 +56,7 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
   },
   accountNameText: {
-    fontSize: 20,
+    fontSize: 16,
     fontWeight: 'bold',
   },
   homeButton: {

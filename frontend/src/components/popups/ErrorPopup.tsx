@@ -1,6 +1,6 @@
 import Popup from './Popup';
 import Button from '../CustomButton';
-import { View, Text, StyleSheet } from 'react-native-web';
+import { StyleSheet, Text, View } from 'react-native';
 
 interface Props {
   onClose: () => void;

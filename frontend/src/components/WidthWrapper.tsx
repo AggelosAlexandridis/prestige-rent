@@ -1,4 +1,4 @@
-import { View, ViewStyle } from 'react-native-web';
+import { View, ViewStyle } from 'react-native';
 
 interface Props {
   children: React.ReactNode;

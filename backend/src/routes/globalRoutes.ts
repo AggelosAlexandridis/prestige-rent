@@ -7,8 +7,6 @@ const prisma = new PrismaClient();
 
 export default async function globalRoutes(fastify: FastifyInstance) {
     fastify.post("/register", async (req, res) => {
-        console.log("BODY", req.body);
-
         const user = await prisma.user.findFirst({
             where: {
                 OR: [
@@ -41,8 +39,6 @@ export default async function globalRoutes(fastify: FastifyInstance) {
     })
 
     fastify.post("/login", async (req, res) => {
-        console.log("BODY", req.body);
-
         const user = await prisma.user.findFirst({
             where: {
                 OR: [
@@ -52,42 +48,25 @@ export default async function globalRoutes(fastify: FastifyInstance) {
             },
         })
 
-        console.log(user);
         if(!user){
             return res.status(404).send({status: 'error', message: 'User Not Found'});
         }
 
-        if(await bcrypt.compare(req.body?.password, user.password)){
-            console.log(user.token);
-            return res.send({status: 'ok', token: user.token});
+        const valid =await bcrypt.compare(req.body?.password, user.password)
+        if(!valid){
+            return res.status(401).send({status: 'error', message: 'Invalid Credentials'});
         }
 
-        return res.status(401).send({status: 'error', message: 'Wrong Password'});
+        const token = fastify.jwt.sign({userId: user.id}, {expiresIn: '7d'});
+
+        return res.send({status: 'ok', token: token});
     })
 
-    fastify.post("/logout", async (req, res) => {
-        const authHeader = req.headers.authorization;
-        console.log("H", req.headers);
-
-        if (!authHeader) {
-            return res.status(401).send({ status: 'error', message: 'No token provided' });
+    fastify.post(
+        '/logout',
+        { preHandler: [fastify.authenticate] },
+        async (_, reply) => {
+            return reply.code(204).send();
         }
-
-        const token = authHeader.replace('Bearer ', '');
-
-        const user = await prisma.user.findFirst({
-            where: { token },
-        });
-
-        if (!user) {
-            return res.status(204).send();
-        }
-
-        await prisma.user.update({
-            where: { id: user.id },
-            data: { token: uuidv4() },
-        });
-
-        return res.status(204).send();
-    })
+    );
 }

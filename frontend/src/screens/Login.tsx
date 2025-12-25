@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native-web';
+import { StyleSheet, Text, View } from 'react-native';
 import TextInput from '../components/TextInput';
 import { Controller, useForm } from 'react-hook-form';
 import WidthWrapper from '../components/WidthWrapper';
@@ -68,6 +68,7 @@ export default function Login() {
               rules={{ required: 'Email or Username is required' }}
               render={({ field: { onChange, value } }) => (
                 <TextInput
+                  secureTextEntry={true}
                   label={'Password'}
                   style={styles.inputs}
                   onChange={onChange}

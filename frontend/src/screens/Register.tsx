@@ -1,6 +1,6 @@
-import { StyleSheet, Text, View } from 'react-native-web';
+import { StyleSheet, Text, View } from 'react-native';
 import TextInput from '../components/TextInput';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import WidthWrapper from '../components/WidthWrapper';
 import Button from '../components/CustomButton';
 import { useState } from 'react';
@@ -12,6 +12,7 @@ export default function Register() {
   const navigate = useNavigate();
 
   const [popupVisible, setPopupVisible] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
 
   const regMut = useAppMutation({
     path: 'register',
@@ -32,12 +33,24 @@ export default function Register() {
       email: '',
       username: '',
       password: '',
+      password_confirmation: '',
     },
   });
 
-  const onError = (data: any) => {
+  const password = useWatch({
+    control,
+    name: 'password',
+  });
+
+  const onError = (err: any) => {
+    const firstError = Object.values(err)[0] as any;
+
+    if (firstError?.message) {
+      setErrorMessage(firstError.message);
+      console.log('ERROR MESSAGE:', firstError.message);
+    }
+
     setPopupVisible(true);
-    console.log('ERROR', data);
   };
 
   return (
@@ -63,7 +76,9 @@ export default function Register() {
             <Controller
               control={control}
               name={'username'}
-              rules={{ required: 'Username is required' }}
+              rules={{
+                required: 'Username is required',
+              }}
               render={({ field: { onChange, value } }) => (
                 <TextInput
                   label={'Username'}
@@ -77,10 +92,39 @@ export default function Register() {
             <Controller
               control={control}
               name={'password'}
-              rules={{ required: 'Email or Username is required' }}
+              rules={{
+                required: 'Password is required',
+                minLength: {
+                  value: 6,
+                  message: 'Password must be at least 6 characters',
+                },
+              }}
               render={({ field: { onChange, value } }) => (
                 <TextInput
                   label={'Password'}
+                  secureTextEntry={true}
+                  style={styles.inputs}
+                  onChange={onChange}
+                  value={value}
+                />
+              )}
+            />
+
+            <Controller
+              control={control}
+              name={'password_confirmation'}
+              rules={{
+                required: 'Password is required',
+                minLength: {
+                  value: 6,
+                  message: 'Password must be at least 6 characters',
+                },
+                validate: value => value === password || "Passwords don't match",
+              }}
+              render={({ field: { onChange, value } }) => (
+                <TextInput
+                  label={'Retype password'}
+                  secureTextEntry={true}
                   style={styles.inputs}
                   onChange={onChange}
                   value={value}
@@ -100,7 +144,7 @@ export default function Register() {
       <ErrorPopup
         onClose={() => setPopupVisible(false)}
         isVisible={popupVisible}
-        text={'Missing required fields'}
+        text={errorMessage}
       />
     </View>
   );

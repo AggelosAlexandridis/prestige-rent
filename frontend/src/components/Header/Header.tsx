@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
-import AccountDropdown from './Account';
+import Account from './Account';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { Image, Pressable, Text, View } from 'react-native-web';
+import { Image, Pressable, Text, View } from 'react-native';
 import logo from '../../assets/logo.png';
 
 export default function Header() {
@@ -20,7 +20,7 @@ export default function Header() {
         </Pressable>
       </View>
       <View style={styles.side}>
-        <AccountDropdown />
+        <Account />
       </View>
     </View>
   );

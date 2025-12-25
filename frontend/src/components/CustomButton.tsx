@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text } from 'react-native-web';
+import { Pressable, StyleSheet, Text } from 'react-native';
 import Config from '../Utils/Config';
 
 interface Props {

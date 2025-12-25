@@ -1,14 +1,10 @@
-import { StyleSheet, View } from 'react-native-web';
+import { StyleSheet, View } from 'react-native';
 import { useNavigate } from 'react-router-dom';
 
 export default function Home() {
   const navigate = useNavigate();
 
-  return (
-    <>
-      <View style={styles.container}></View>
-    </>
-  );
+  return <View style={styles.container}></View>;
 }
 
 const styles = StyleSheet.create({

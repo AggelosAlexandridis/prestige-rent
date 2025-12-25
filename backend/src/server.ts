@@ -1,40 +1,66 @@
-import Fastify from "fastify"
-import cors from '@fastify/cors'
-import jwt from '@fastify/jwt'
-import globalRoutes from "./routes/globalRoutes";
-import account from "./routes/account";
+import Fastify from 'fastify';
+import cors from '@fastify/cors';
+import jwt from '@fastify/jwt';
+import globalRoutes from './routes/globalRoutes';
+import account from './routes/account';
+import cars from './routes/cars';
+import likes from './routes/likes';
+import { PrismaClient } from '../generated/prisma';
+import path from 'path';
+import fastifyStatic from '@fastify/static';
 
 async function startServer() {
-    const fastify = Fastify({logger: true});
+  const prisma = new PrismaClient();
+  const fastify = Fastify({ logger: true });
 
-    await fastify.register(cors, {origin: '*', credentials: true});
-    await fastify.register(jwt, {secret: process.env.JWT_SECRET || 'su5afub@r14141!!asd'});
+  await fastify.register(cors, {
+    origin: '*',
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Authorization', 'Content-Type'],
+  });
+  await fastify.register(jwt, { secret: process.env.JWT_SECRET || 'su5afub@r14141!!asd' });
+  fastify.register(fastifyStatic, {
+    root: path.join(process.cwd(), 'uploads'),
+    prefix: '/uploads/',
+  });
 
-    // Middleware
-    fastify.decorate('authenticate', async (req: any, res: any) => {
-        try {
-            await req.jwtVerify();
-        } catch (err) {
-            res.send(err);
-        }
-    })
+  // Middleware
+  fastify.decorate('authenticate', async (req: any, res: any) => {
+    try {
+      const payload = await req.jwtVerify();
 
-    // Routes
-    await fastify.register(globalRoutes, {prefix: '/api'});
-    await fastify.register(account, {prefix: '/api/account'});
+      const user = await prisma.user.findFirst({
+        where: { id: payload.userId },
+      });
 
-    fastify.ready(err => {
-        if (err) throw err;
-        console.log("Registered routes:");
-        fastify.printRoutes();
-    });
+      if (!user) {
+        return res.status(401).send({ status: 'error', message: 'User not found' });
+      }
 
+      req.user = user;
+    } catch (err) {
+      return res.status(401).send({ status: 'error', message: 'Unauthorized' });
+    }
+  });
 
-    // Start
-    fastify.listen({port: 4567}, (err, address) => {
-        if (err) throw err;
-        console.log("Server listening on", address);
-    });
+  // Routes
+  await fastify.register(globalRoutes, { prefix: '/api' });
+  await fastify.register(account, { prefix: '/api/account' });
+  await fastify.register(cars, { prefix: '/api/cars' });
+  await fastify.register(likes, { prefix: '/api/likes' });
+
+  fastify.ready(err => {
+    if (err) throw err;
+    console.log('Registered routes:');
+    fastify.printRoutes();
+  });
+
+  // Start
+  fastify.listen({ port: 4567 }, (err, address) => {
+    if (err) throw err;
+    console.log('Server listening on', address);
+  });
 }
 
 startServer();

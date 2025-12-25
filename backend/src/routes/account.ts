@@ -4,14 +4,16 @@ import {PrismaClient} from '../../generated/prisma'
 const prisma = new PrismaClient();
 
 export default async function account(fastify: FastifyInstance) {
-    fastify.get("/", async (req, res) => {
+    fastify.get("/", {preHandler: [fastify.authenticate]}, async (req, res) => {
         const data = await prisma.user.findFirst({
             select: {
                 id: true,
                 email: true,
                 username: true,
             },
-            where: {}
+            where: {
+                id: req.user?.id
+            }
         })
 
         if(!data){

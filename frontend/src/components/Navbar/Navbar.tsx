@@ -1,35 +1,79 @@
-import { ReactNode } from 'react';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { Image, Pressable, View } from 'react-native-web';
-import logo from '../../assets/logo.png';
-import Config from '../../Utils/Config';
-import AccountDropdown from '../Header/Account';
+import { Image, Pressable, View } from 'react-native';
 import { useNavigate } from 'react-router-dom';
+import { useAppMutation } from '../../Utils/Api';
+import logout from '../../assets/logout.svg';
+import like from '../../assets/like.svg';
+import calendar from '../../assets/calendar.svg';
+import settings from '../../assets/settings.svg';
+import notifications from '../../assets/notifications.svg';
+import notificationsEmpty from '../../assets/notifications-empty.svg';
+import car from '../../assets/car-01.svg';
 
-interface Props {
-  leftHeader?: ReactNode;
-  rightHeader?: ReactNode;
-  title?: string;
+import { useState } from 'react';
+import Config from '../../Utils/Config';
+
+function Button({
+  uri,
+  onPress,
+  hideSelected,
+}: {
+  uri: string;
+  onPress: () => void;
+  hideSelected?: boolean;
+}) {
+  const [hover, setHover] = useState<boolean>(false);
+  const [selected, setSelected] = useState<boolean>(false);
+
+  return (
+    <Pressable
+      style={[
+        styles.button,
+        hover && { backgroundColor: Config.HOVER_COLOR },
+        !hideSelected && selected && { backgroundColor: Config.SELECT_COLOR },
+      ]}
+      onPress={() => {
+        onPress();
+      }}
+      onHoverIn={() => setHover(true)}
+      onHoverOut={() => setHover(false)}
+      onFocus={() => setSelected(true)}
+      onBlur={() => setSelected(false)}
+    >
+      <Image source={{ uri: uri }} style={styles.img} />
+    </Pressable>
+  );
 }
 
-export default function Navbar(props: Props) {
+export default function Navbar() {
   const navigate = useNavigate();
+
+  const data = [];
+
+  const logoutMut = useAppMutation({
+    path: 'logout',
+    mutationOptions: {
+      onSuccess: () => {
+        localStorage.clear();
+        navigate('/login');
+      },
+      onError: (error: any) => {
+        console.log('Error', error);
+      },
+    },
+  });
+
   return (
     <View style={styles.container}>
-      <View style={styles.side}>
-        <Pressable
-          style={styles.homeButton}
-          onPress={() => {
-            navigate('/');
-          }}
-        >
-          <Image source={{ uri: logo }} style={styles.logo} />
-        </Pressable>
-        {props?.leftHeader}
+      <View style={styles.section}>
+        <Button uri={car} onPress={() => navigate('cars')} />
+        <Button uri={calendar} onPress={() => navigate('calendar')} />
+        <Button uri={like} onPress={() => navigate('liked')} />
       </View>
-      <View style={styles.side}>
-        {props?.rightHeader}
-        <AccountDropdown />
+      <View style={styles.section}>
+        <Button uri={data?.length > 0 ? notifications : notificationsEmpty} onPress={() => {}} />
+        <Button uri={settings} onPress={() => {}} />
+        <Button uri={logout} hideSelected={true} onPress={() => logoutMut.mutate({})} />
       </View>
     </View>
   );
@@ -37,33 +81,26 @@ export default function Navbar(props: Props) {
 
 const styles = EStyleSheet.create({
   container: {
-    flexDirection: 'row',
-    height: 60,
-    backgroundColor: Config.PRIMARY_COLOR,
+    width: 80,
+    flexDirection: 'column',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    position: 'relative',
-    zIndex: 1000,
+    padding: 20,
+    paddingVertical: 20,
   },
-  side: {
-    flexDirection: 'row',
-    gap: 5,
+  section: {
+    gap: 10,
+  },
+  button: {
+    width: 45,
+    height: 45,
     alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 10,
   },
-  homeButton: {
-    padding: 8,
-  },
-  logo: {
-    borderRadius: 26,
-    width: 36,
-    height: 36,
-    resizeMode: 'cover',
-    transform: [{ scale: 1.2 }],
-  },
-  account: {
-    width: 36,
-    height: 36,
+  img: {
+    width: 26,
+    height: 26,
     resizeMode: 'contain',
   },
 });
