@@ -14,7 +14,10 @@ deploy_master:
 
   script:
     - |
-      ssh -p 2222 "$SERVER_USER@$SERVER_IP" << EOF
+      ssh -p 2222 \
+      -o StrictHostKeyChecking=no \
+      -o UserKnownHostsFile=/dev/null \
+      "$SERVER_USER@$SERVER_IP" << EOF
         set -e
 
         cd /home/deploy/prestige-rent
