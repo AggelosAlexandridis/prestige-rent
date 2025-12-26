@@ -1,5 +1,6 @@
 variables:
   GIT_STRATEGY: fetch
+  GIT_SSH_COMMAND: "ssh -o StrictHostKeyChecking=no"
 
 stages:
   - deploy
@@ -11,6 +12,7 @@ deploy_master:
     - master
   tags:
     - deploy
+
 
   before_script:
     - apk add --no-cache openssh git
