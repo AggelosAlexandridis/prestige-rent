@@ -6,6 +6,8 @@ deploy_master:
   image: alpine:latest
   only:
     - master
+  tags:
+    - deploy
 
   before_script:
     - apk add --no-cache openssh git
