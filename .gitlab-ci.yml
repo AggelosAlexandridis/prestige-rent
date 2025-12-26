@@ -1,6 +1,5 @@
 variables:
   GIT_STRATEGY: fetch
-  GIT_SSH_COMMAND: "ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=no"
 
 stages:
   - deploy
