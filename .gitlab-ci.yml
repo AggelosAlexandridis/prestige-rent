@@ -19,6 +19,7 @@ deploy_master:
       -o UserKnownHostsFile=/dev/null \
       "$SERVER_USER@$SERVER_IP" << EOF
         set -e
+        source ~/.bashrc
 
         cd /home/deploy/prestige-rent
         git pull origin master
