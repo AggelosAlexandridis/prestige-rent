@@ -15,26 +15,19 @@ deploy_master:
   script:
     - |
       ssh -p 2222 \
-      -o StrictHostKeyChecking=no \
-      -o UserKnownHostsFile=/dev/null \
-      "$SERVER_USER@$SERVER_IP" << EOF
-        set -e
-        source ~/.bashrc
-
-        cd /home/deploy/prestige-rent
-        git pull origin master
-
-        cd backend
-
-        printf 'DATABASE_URL="%s"\nJWT_SECRET="%s"\n' \
-          "$DATABASE_URL" "$JWT_SECRET" > .env
-
-        pnpm install --frozen-lockfile
-        pnpm prisma generate
-        pnpm prisma db push
-        pm2 restart prestige-backend || pm2 start pnpm --name prestige-backend -- start
-
-        cd ../frontend
-        yarn install --frozen-lockfile
-        yarn build
+        -o StrictHostKeyChecking=no \
+        "$SERVER_USER@$SERVER_IP" \
+        'bash -lc "
+          set -e
+      
+          cd /home/deploy/prestige-rent/backend
+          pnpm install --frozen-lockfile
+          pnpm prisma generate
+          pnpm prisma db push
+          pm2 restart prestige-backend || pm2 start pnpm --name prestige-backend -- start
+      
+          cd ../frontend
+          yarn install --frozen-lockfile
+          yarn build
+        "'
       EOF
