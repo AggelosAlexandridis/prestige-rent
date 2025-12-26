@@ -1,9 +1,13 @@
-import { FlatList, Text, View } from 'react-native';
+import { FlatList, Text, useWindowDimensions, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useAppQuery } from '../Utils/Api';
-import Car from '../components/Car';
+import CarCard from '../components/CarCard';
 
 export default function Liked() {
+  const { width } = useWindowDimensions();
+  const ITEM_WIDTH = 325;
+  const numColumns = Math.max(1, Math.floor(width / ITEM_WIDTH));
+
   const likedCars = useAppQuery({
     path: 'likes',
   });
@@ -15,10 +19,12 @@ export default function Liked() {
       >{`${likedCars?.data?.length > 0 ? `${likedCars?.data?.length} liked ${likedCars?.data?.length === 1 ? 'car' : 'cars'}!` : 'No liked cars yet...'}`}</Text>
       <FlatList
         style={styles.list}
+        numColumns={numColumns || 1}
+        columnWrapperStyle={styles.row}
         contentContainerStyle={styles.contentContainer}
         data={likedCars?.data || []}
         keyExtractor={item => item.id}
-        renderItem={({ item, index }) => <Car item={item} index={index} />}
+        renderItem={({ item, index }) => <CarCard item={item} index={index} />}
       />
     </View>
   );
@@ -35,7 +41,11 @@ const styles = EStyleSheet.create({
     flex: 1,
   },
   contentContainer: {
-    flexDirection: 'row',
     gap: 20,
+    padding: 10,
+  },
+  row: {
+    gap: 20,
+    marginBottom: 20,
   },
 });

@@ -2,23 +2,33 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom
 import Login from '../screens/Login';
 import Register from '../screens/Register';
 import { View } from 'react-native';
-import Dashboard from '../screens/Dashboard';
 import Cars from '../screens/Cars';
 import Header from '../components/Header/Header';
-import Navbar from '../components/Navbar/Navbar';
-import Calendar from '../screens/Calendar';
+import Sidebar from '../components/Sidebar/Sidebar';
 import Liked from '../screens/Liked';
+import Car from '../screens/Car';
+import Navbar from '../components/Navbar';
+import Bookings from '../screens/Bookings';
 
 function ProtectedLayout() {
   return (
     <View style={{ flex: 1 }}>
       <Header />
       <View style={{ flex: 1, flexDirection: 'row' }}>
-        <Navbar />
+        <Sidebar />
         <View style={{ flex: 1 }}>
           <Outlet />
         </View>
       </View>
+    </View>
+  );
+}
+
+function NavbarLayout(queries: string[][]) {
+  return (
+    <View style={{ flex: 1 }}>
+      <Navbar queries={queries} />
+      <Outlet />
     </View>
   );
 }
@@ -46,9 +56,12 @@ export default function Router() {
             </ProtectedRoutes>
           }
         >
-          <Route path="/" element={<Dashboard />} />
+          <Route path="/" element={<Cars />} />
           <Route path="/cars" element={<Cars />} />
-          <Route path="/calendar" element={<Calendar />} />
+          <Route element={<NavbarLayout queries={[['cars'], ['car']]} />}>
+            <Route path="/cars/:car_id" element={<Car />} />
+          </Route>
+          <Route path="/bookings" element={<Bookings />} />
           <Route path="/liked" element={<Liked />} />
         </Route>
         <Route path="/login" element={<Login />} />

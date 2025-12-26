@@ -45,7 +45,7 @@ function Button({
   );
 }
 
-export default function Navbar() {
+export default function Sidebar() {
   const navigate = useNavigate();
 
   const data = [];
@@ -67,7 +67,7 @@ export default function Navbar() {
     <View style={styles.container}>
       <View style={styles.section}>
         <Button uri={car} onPress={() => navigate('cars')} />
-        <Button uri={calendar} onPress={() => navigate('calendar')} />
+        <Button uri={calendar} onPress={() => navigate('bookings')} />
         <Button uri={like} onPress={() => navigate('liked')} />
       </View>
       <View style={styles.section}>

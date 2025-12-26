@@ -3,13 +3,38 @@ import { Image, Pressable, Text, View } from 'react-native';
 import like from '../assets/like.svg';
 import like_red from '../assets/like_red.svg';
 import { queryClient, useAppMutation } from '../Utils/Api';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import Config from '../Utils/Config';
 
 interface CarProps {
   item: any;
   index: number;
 }
 
-export default function Car(props: CarProps) {
+function determineBooking(bookedTill: string) {
+  if (!bookedTill) return 'Booked';
+
+  const date = new Date(bookedTill);
+  const now = new Date();
+
+  const isToday =
+    date.getDate() === now.getDate() &&
+    date.getMonth() === now.getMonth() &&
+    date.getFullYear() === now.getFullYear();
+
+  return isToday
+    ? `Booked till ${date.toLocaleTimeString('en-GB', {
+        hour: '2-digit',
+        minute: '2-digit',
+      })}`
+    : `Booked till ${date.toLocaleDateString('en-GB')}`;
+}
+
+export default function CarCard(props: CarProps) {
+  const navigate = useNavigate();
+  const [hover, setHover] = useState(false);
+
   const addLike = useAppMutation({
     path: 'likes',
     params: { car_id: props?.item?.id },
@@ -40,11 +65,24 @@ export default function Car(props: CarProps) {
   });
 
   return (
-    <View style={styles.container}>
+    <Pressable
+      style={[styles.container, hover && { transform: [{ scale: 1.05 }] }]}
+      key={props?.index}
+      onPress={() => navigate(`/cars/${props?.item?.id}`)}
+      onHoverIn={() => setHover(true)}
+      onHoverOut={() => setHover(false)}
+    >
       <View style={styles.top}>
-        <View style={styles.availability}>
+        <View
+          style={[
+            styles.availability,
+            props?.item?.available
+              ? { backgroundColor: '#1fc51f' }
+              : { backgroundColor: Config.DISABLE_COLOR, width: 160 },
+          ]}
+        >
           <Text style={styles.availableText}>
-            {props?.item?.available ? 'Available' : 'Booked'}
+            {props?.item?.available ? 'Available' : determineBooking(props?.item?.booked_till)}
           </Text>
         </View>
         <Pressable
@@ -67,7 +105,7 @@ export default function Car(props: CarProps) {
           <Text style={styles.backgroundText}>{'/ hour'}</Text>
         </View>
       </View>
-    </View>
+    </Pressable>
   );
 }
 
@@ -92,7 +130,6 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 8,
-    backgroundColor: '#1fc51f',
   },
   availableText: {
     color: '#f6f6f6',

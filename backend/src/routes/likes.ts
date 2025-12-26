@@ -1,11 +1,9 @@
 import { FastifyInstance } from 'fastify';
-import { PrismaClient } from '../../generated/prisma';
-
-const prisma = new PrismaClient();
+import { prismaClient } from '../../utils/db';
 
 export default async function likes(fastify: FastifyInstance) {
   fastify.get('/', { preHandler: [fastify.authenticate] }, async (req, res) => {
-    const data = await prisma.car.findMany({
+    const data = await prismaClient.car.findMany({
       include: {
         likes: {
           where: {
@@ -40,7 +38,7 @@ export default async function likes(fastify: FastifyInstance) {
   });
 
   fastify.post('/', { preHandler: [fastify.authenticate] }, async (req, res) => {
-    const data = await prisma.likes.upsert({
+    const data = await prismaClient.likes.upsert({
       where: {
         car_id_user_id: {
           car_id: Number(req.query?.car_id),
@@ -67,7 +65,7 @@ export default async function likes(fastify: FastifyInstance) {
       return reply.code(400).send({ message: 'Invalid car id' });
     }
 
-    await prisma.likes.update({
+    await prismaClient.likes.update({
       where: {
         car_id_user_id: {
           car_id: carId,

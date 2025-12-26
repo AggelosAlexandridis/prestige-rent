@@ -1,7 +1,7 @@
 import { FlatList, Text, useWindowDimensions, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useAppQuery } from '../Utils/Api';
-import Car from '../components/Car';
+import CarCard from '../components/CarCard';
 
 export default function Cars() {
   const { width } = useWindowDimensions();
@@ -25,7 +25,7 @@ export default function Cars() {
         contentContainerStyle={styles.contentContainer}
         data={cars?.data || []}
         keyExtractor={item => item.id}
-        renderItem={({ item, index }) => <Car item={item} index={index} />}
+        renderItem={({ item, index }) => <CarCard item={item} index={index} />}
       />
     </View>
   );
@@ -43,6 +43,7 @@ const styles = EStyleSheet.create({
   },
   contentContainer: {
     gap: 20,
+    padding: 10,
   },
   row: {
     gap: 20,

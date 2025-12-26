@@ -9,23 +9,24 @@ datasource db {
 }
 
 model User {
-  id           Int       @id @default(autoincrement())
-  username     String?   @unique
+  id           Int        @id @default(autoincrement())
+  username     String?    @unique
   password     String
-  email        String?   @unique
-  bookings     Booking[]
+  email        String?    @unique
+  bookings     Bookings[]
   path         String?
-  deleted      Boolean?  @default(false)
+  deleted      Boolean?   @default(false)
   deleted_date DateTime?
   likes        Likes[]
 }
 
-model Booking {
-  id        Int       @id @default(autoincrement())
-  user_id   Int?
-  car_id    Int?
-  from_date DateTime?
-  to_date   DateTime?
+model Bookings {
+  id            Int       @id @default(autoincrement())
+  user_id       Int?
+  car_id        Int?
+  from_date     DateTime?
+  to_date       DateTime?
+  booking_price Float?
 
   user User? @relation(fields: [user_id], references: [id])
   car  Car?  @relation(fields: [car_id], references: [id], onDelete: Cascade)
@@ -45,7 +46,7 @@ model Car {
   deleted      Boolean?  @default(false)
   deleted_date DateTime?
 
-  bookings Booking[]
+  bookings Bookings[]
   likes    Likes[]
 }
 

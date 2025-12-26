@@ -5,12 +5,12 @@ import globalRoutes from './routes/globalRoutes';
 import account from './routes/account';
 import cars from './routes/cars';
 import likes from './routes/likes';
-import { PrismaClient } from '../generated/prisma';
 import path from 'path';
 import fastifyStatic from '@fastify/static';
+import { prismaClient } from '../utils/db';
+import bookings from './routes/bookings';
 
 async function startServer() {
-  const prisma = new PrismaClient();
   const fastify = Fastify({ logger: true });
 
   await fastify.register(cors, {
@@ -30,7 +30,7 @@ async function startServer() {
     try {
       const payload = await req.jwtVerify();
 
-      const user = await prisma.user.findFirst({
+      const user = await prismaClient.user.findFirst({
         where: { id: payload.userId },
       });
 
@@ -48,6 +48,7 @@ async function startServer() {
   await fastify.register(globalRoutes, { prefix: '/api' });
   await fastify.register(account, { prefix: '/api/account' });
   await fastify.register(cars, { prefix: '/api/cars' });
+  await fastify.register(bookings, { prefix: '/api/bookings' });
   await fastify.register(likes, { prefix: '/api/likes' });
 
   fastify.ready(err => {
