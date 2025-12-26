@@ -20,18 +20,25 @@ deploy_master:
 
   script:
     - |
-      ssh -p 2222 "$SERVER_USER@$SERVER_IP" << 'EOF'
+      ssh -p 2222 "$SERVER_USER@$SERVER_IP" << EOF
         set -e
-
+      
         cd /home/deploy/prestige-rent
         git pull origin master
-
+      
         cd backend
+      
+        # create .env
+        cat > .env <<- ENVEOF
+      DATABASE_URL="$DATABASE_URL"
+      JWT_SECRET="$JWT_SECRET"
+      ENVEOF
+        
         pnpm install --frozen-lockfile
         pnpm prisma generate
         pnpm prisma db push
         pm2 restart prestige-backend || pm2 start pnpm --name prestige-backend -- start
-
+        
         cd ../frontend
         yarn install --frozen-lockfile
         yarn build
