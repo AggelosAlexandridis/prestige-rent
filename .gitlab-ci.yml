@@ -19,15 +19,17 @@ deploy_master:
         "$SERVER_USER@$SERVER_IP" \
         'bash -lc "
           set -e
-      
+
+          export NODE_PATH=/home/deploy/.nvm/versions/node/v25.2.1/bin
+          export PATH=\$NODE_PATH:\$PATH
+
           cd /home/deploy/prestige-rent/backend
-          $NODE_PATH/pnpm install --frozen-lockfile
-          $NODE_PATH/pnpm prisma generate
-          $NODE_PATH/pnpm prisma db push
-          $NODE_PATH/pm2 restart prestige-backend || $NODE_PATH/pm2 start pnpm --name prestige-backend -- start
-      
+          pnpm install --frozen-lockfile
+          pnpm prisma generate
+          pnpm prisma db push
+          pm2 restart prestige-backend || pm2 start pnpm --name prestige-backend -- start
+
           cd ../frontend
           yarn install --frozen-lockfile
           yarn build
         "'
-      EOF
