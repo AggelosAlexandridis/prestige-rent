@@ -21,10 +21,10 @@ deploy_master:
           set -e
       
           cd /home/deploy/prestige-rent/backend
-          pnpm install --frozen-lockfile
-          pnpm prisma generate
-          pnpm prisma db push
-          pm2 restart prestige-backend || pm2 start pnpm --name prestige-backend -- start
+          $NODE_PATH/pnpm install --frozen-lockfile
+          $NODE_PATH/pnpm prisma generate
+          $NODE_PATH/pnpm prisma db push
+          $NODE_PATH/pm2 restart prestige-backend || $NODE_PATH/pm2 start pnpm --name prestige-backend -- start
       
           cd ../frontend
           yarn install --frozen-lockfile
