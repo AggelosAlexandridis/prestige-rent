@@ -11,6 +11,12 @@ deploy_master:
   tags:
     - deploy
   script:
+    - echo "CI STARTED"
+    - whoami
+    - pwd
+    - node -v
+    - pnpm -v || true
+    - yarn -v || true
     - |
       set -e
 
