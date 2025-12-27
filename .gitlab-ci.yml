@@ -1,5 +1,5 @@
 variables:
-  GIT_STRATEGY: none
+  GIT_STRATEGY: fetch
 
 test_runner:
   stage: test
