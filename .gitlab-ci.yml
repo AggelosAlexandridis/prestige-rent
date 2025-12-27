@@ -1,6 +1,5 @@
 variables:
   GIT_STRATEGY: fetch
-  GIT_SSH_COMMAND: "ssh -p 2222 -o StrictHostKeyChecking=no"
 
 stages:
   - deploy
@@ -11,25 +10,20 @@ deploy_master:
     - master
   tags:
     - deploy
-
   script:
     - |
-      ssh -p 2222 \
-        -o StrictHostKeyChecking=no \
-        "$SERVER_USER@$SERVER_IP" \
-        'bash -lc "
-          set -e
+      set -e
 
-          export NODE_PATH=/home/deploy/.nvm/versions/node/v25.2.1/bin
-          export PATH=\$NODE_PATH:\$PATH
+      export NODE_PATH=/home/deploy/.nvm/versions/node/v25.2.1/bin
+      export PATH=$NODE_PATH:$PATH
 
-          cd /home/deploy/prestige-rent/backend
-          pnpm install --frozen-lockfile
-          pnpm prisma generate
-          pnpm prisma db push
-          pm2 restart prestige-backend || pm2 start pnpm --name prestige-backend -- start
+      cd /home/deploy/prestige-rent/backend
+      pnpm install --frozen-lockfile
+      pnpm prisma generate
+      pnpm prisma db push
+      pm2 restart prestige-backend || pm2 start pnpm --name prestige-backend -- start
 
-          cd ../frontend
-          yarn install --frozen-lockfile
-          yarn build
-        "'
+      cd ../frontend
+      yarn install --frozen-lockfile
+      yarn build
+      pm2 restart prestige-rent-frontend || true
