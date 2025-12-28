@@ -7,7 +7,7 @@ import cars from './routes/cars';
 import likes from './routes/likes';
 import path from 'path';
 import fastifyStatic from '@fastify/static';
-import { prismaClient } from '../utils/db';
+import { prismaClient } from './utils/db';
 import bookings from './routes/bookings';
 
 async function startServer() {

@@ -1,6 +1,6 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import bcrypt from 'bcrypt';
-import { prismaClient } from '../../utils/db';
+import { prismaClient } from '../utils/db';
 
 export default async function globalRoutes(fastify: FastifyInstance) {
   fastify.post<{
