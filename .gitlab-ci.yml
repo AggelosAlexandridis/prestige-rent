@@ -1,29 +1,9 @@
 variables:
-  GIT_STRATEGY: fetch
+  GIT_STRATEGY: none
 
-stages:
-  - deploy
-
-deploy_master:
-  stage: deploy
-  only:
-    - master
+test_runner:
+  stage: test
   tags:
     - deploy
   script:
-    - |
-      set -e
-
-      export NODE_PATH=/home/deploy/.nvm/versions/node/v25.2.1/bin
-      export PATH=$NODE_PATH:$PATH
-
-      cd /home/deploy/prestige-rent/backend
-      pnpm install --frozen-lockfile
-      pnpm prisma generate
-      pnpm prisma db push
-      pm2 restart prestige-backend || pm2 start pnpm --name prestige-backend -- start
-
-      cd ../frontend
-      yarn install --frozen-lockfile
-      yarn build
-      pm2 restart prestige-rent-frontend || true
+    - echo "RUNNER WORKS"
