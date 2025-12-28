@@ -1,5 +1,5 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { prismaClient } from '../utils/db';
+import { BASE_URL, prismaClient } from '../utils/db';
 
 export default async function cars(fastify: FastifyInstance) {
   fastify.get(
@@ -41,7 +41,7 @@ export default async function cars(fastify: FastifyInstance) {
       const formattedData = data.map((car: any) => {
         const obj = {
           ...car,
-          path: `http://localhost:4567/uploads/${car.path}`,
+          path: `${BASE_URL}/uploads/${car.path}`,
           liked: car?.likes?.some((i: any) => i.user_id === req.user.id),
           booked_till: car?.bookings?.[0]?.to_date ?? undefined,
         };
@@ -80,7 +80,7 @@ export default async function cars(fastify: FastifyInstance) {
 
       const formattedData = {
         ...data,
-        path: `http://localhost:4567/uploads/${data.path}`,
+        path: `${BASE_URL}/uploads/${data.path}`,
         liked: data.likes?.some((i: any) => i.user_id === req.user.id),
       };
 

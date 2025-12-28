@@ -1,5 +1,5 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { prismaClient } from '../utils/db';
+import { BASE_URL, prismaClient } from '../utils/db';
 
 export default async function likes(fastify: FastifyInstance) {
   fastify.get(
@@ -31,7 +31,7 @@ export default async function likes(fastify: FastifyInstance) {
       }
 
       const formattedData = data.map((car: any) => {
-        const obj = { ...car, path: `http://localhost:4567/uploads/${car.path}`, liked: true };
+        const obj = { ...car, path: `${BASE_URL}/uploads/${car.path}`, liked: true };
         delete obj.likes;
 
         return obj;
