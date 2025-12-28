@@ -3,6 +3,7 @@ module.exports = {
     {
       name: 'backend',
       script: 'dist/src/server.js',
+      exec_mode: 'fork',
       watch: false,
       instances: 1,
       autorestart: true,
