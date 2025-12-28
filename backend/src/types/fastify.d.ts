@@ -1,12 +1,18 @@
 import 'fastify';
+import '@fastify/jwt';
 import { User } from '@prisma/client';
 
 declare module 'fastify' {
   interface FastifyInstance {
     authenticate: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
   }
+}
 
-  interface FastifyRequest {
+declare module '@fastify/jwt' {
+  interface FastifyJWT {
+    payload: {
+      userId: number;
+    };
     user: User;
   }
 }

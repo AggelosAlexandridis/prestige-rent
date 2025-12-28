@@ -1,23 +1,27 @@
-import { FastifyInstance } from 'fastify';
+import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { prismaClient } from '../../utils/db';
 
 export default async function account(fastify: FastifyInstance) {
-  fastify.get('/', { preHandler: [fastify.authenticate] }, async (req, res) => {
-    const data = await prismaClient.user.findFirst({
-      select: {
-        id: true,
-        email: true,
-        username: true,
-      },
-      where: {
-        id: req.user?.id,
-      },
-    });
+  fastify.get(
+    '/',
+    { preHandler: [fastify.authenticate] },
+    async (req: FastifyRequest, res: FastifyReply) => {
+      const data = await prismaClient.user.findFirst({
+        select: {
+          id: true,
+          email: true,
+          username: true,
+        },
+        where: {
+          id: req.user.id,
+        },
+      });
 
-    if (!data) {
-      return res.status(404).send({ status: 'error', message: 'User does not exist' });
+      if (!data) {
+        return res.status(404).send({ status: 'error', message: 'User does not exist' });
+      }
+
+      return res.send({ status: 'success', data });
     }
-
-    return res.send({ status: 'success', data });
-  });
+  );
 }
