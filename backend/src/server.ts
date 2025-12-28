@@ -58,7 +58,7 @@ async function startServer() {
   });
 
   // Start
-  fastify.listen({ port: 4567 }, (err, address) => {
+  fastify.listen({ host: '0.0.0.0', port: 4567 }, (err, address) => {
     if (err) throw err;
     console.log('Server listening on', address);
   });
