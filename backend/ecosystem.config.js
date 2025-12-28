@@ -2,7 +2,7 @@ module.exports = {
   apps: [
     {
       name: 'backend',
-      script: 'dist/src/server.js',
+      script: 'dist/server.js',
       exec_mode: 'fork',
       watch: false,
       instances: 1,
