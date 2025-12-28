@@ -1,6 +1,5 @@
 import { FastifyInstance } from 'fastify';
 import bcrypt from 'bcrypt';
-import { v4 as uuidv4 } from 'uuid';
 import { prismaClient } from '../../utils/db';
 
 export default async function globalRoutes(fastify: FastifyInstance) {
@@ -15,7 +14,6 @@ export default async function globalRoutes(fastify: FastifyInstance) {
       return res.status(400).send({ status: 'error', message: 'User already exists' });
     }
 
-    const token = uuidv4();
     const hashedPasswd = await bcrypt.hash(req.body?.password, 12);
 
     const newUser = await prismaClient.user.create({
@@ -23,7 +21,6 @@ export default async function globalRoutes(fastify: FastifyInstance) {
         email: req.body?.email,
         username: req.body?.username,
         password: hashedPasswd,
-        token,
       },
     });
 

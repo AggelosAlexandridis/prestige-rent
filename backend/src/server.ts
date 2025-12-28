@@ -1,4 +1,4 @@
-import Fastify from 'fastify';
+import Fastify, { FastifyReply, FastifyRequest } from 'fastify';
 import cors from '@fastify/cors';
 import jwt from '@fastify/jwt';
 import globalRoutes from './routes/globalRoutes';
@@ -26,9 +26,9 @@ async function startServer() {
   });
 
   // Middleware
-  fastify.decorate('authenticate', async (req: any, res: any) => {
+  fastify.decorate('authenticate', async (req: FastifyRequest, res: FastifyReply) => {
     try {
-      const payload = await req.jwtVerify();
+      const payload = await req.jwtVerify<{ userId: number }>();
 
       const user = await prismaClient.user.findFirst({
         where: { id: payload.userId },
