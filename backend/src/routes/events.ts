@@ -1,34 +1,37 @@
-import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { FastifyInstance } from 'fastify';
 import { appEvents } from '../events/emitter';
 
 export async function eventsRoute(fastify: FastifyInstance) {
-  fastify.get(
-    '/events',
-    {
-      config: {
-        cors: {
-          origin: true,
-          credentials: false,
-        },
-      },
-    },
-    async (req: FastifyRequest, res: FastifyReply) => {
-      res.raw.setHeader('Content-Type', 'text/event-stream');
-      res.raw.setHeader('Cache-Control', 'no-cache');
-      res.raw.setHeader('Connection', 'keep-alive');
-      res.raw.setHeader('Access-Control-Allow-Origin', req.headers.origin || '*');
+  fastify.get('/events', (req, reply) => {
+    reply.raw.setHeader('Content-Type', 'text/event-stream');
+    reply.raw.setHeader('Cache-Control', 'no-cache');
+    reply.raw.setHeader('Connection', 'keep-alive');
+    reply.raw.setHeader(
+      'Access-Control-Allow-Origin',
+      req.headers.origin || '*'
+    );
 
-      res.raw.flushHeaders?.();
+    reply.hijack();
 
-      const sendUpdate = () => {
-        res.raw.write('event: availability-updated\ndata: update\n\n');
-      };
+    reply.raw.flushHeaders?.();
 
-      appEvents.on('availability-updated', sendUpdate);
+    reply.raw.write(': connected\n\n');
 
-      res.raw.on('close', () => {
-        appEvents.off('availability-updated', sendUpdate);
-      });
-    }
-  );
+    const sendUpdate = () => {
+      reply.raw.write(
+        `event: availability-updated\ndata: update\n\n`
+      );
+    };
+
+    appEvents.on('availability-updated', sendUpdate);
+
+    const heartbeat = setInterval(() => {
+      reply.raw.write(': heartbeat\n\n');
+    }, 25000);
+
+    req.raw.on('close', () => {
+      clearInterval(heartbeat);
+      appEvents.off('availability-updated', sendUpdate);
+    });
+  });
 }
