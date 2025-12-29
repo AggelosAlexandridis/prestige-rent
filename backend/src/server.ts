@@ -5,20 +5,25 @@ import globalRoutes from './routes/globalRoutes';
 import account from './routes/account';
 import cars from './routes/cars';
 import likes from './routes/likes';
+import bookings from './routes/bookings';
+import { eventsRoute } from './routes/events';
 import path from 'path';
 import fastifyStatic from '@fastify/static';
 import { prismaClient } from './utils/db';
-import bookings from './routes/bookings';
+import './cron/cleanupBookings';
 
 async function startServer() {
   const fastify = Fastify({ logger: true });
 
+  // Cors setup
   await fastify.register(cors, {
     origin: '*',
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Authorization', 'Content-Type'],
   });
+
+  // JWT setup
   await fastify.register(jwt, { secret: process.env.JWT_SECRET || 'su5afub@r14141!!asd' });
   fastify.register(fastifyStatic, {
     root: path.join(process.cwd(), 'uploads'),
@@ -50,6 +55,8 @@ async function startServer() {
   await fastify.register(cars, { prefix: '/api/cars' });
   await fastify.register(bookings, { prefix: '/api/bookings' });
   await fastify.register(likes, { prefix: '/api/likes' });
+  // Events route
+  await fastify.register(eventsRoute, { prefix: '/api' });
 
   fastify.ready(err => {
     if (err) throw err;

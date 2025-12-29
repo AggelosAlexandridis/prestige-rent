@@ -1,7 +1,9 @@
 import { FlatList, Text, useWindowDimensions, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { useAppQuery } from '../Utils/Api';
+import { queryClient, useAppQuery } from '../Utils/Api';
 import CarCard from '../components/CarCard';
+import { useEffect } from 'react';
+import { listenForAvailabilityUpdates } from '../Utils/realtime';
 
 export default function Cars() {
   const { width } = useWindowDimensions();
@@ -11,6 +13,19 @@ export default function Cars() {
   const cars = useAppQuery({
     path: 'cars',
   });
+
+  useEffect(() => {
+    console.log('[SSE] effect mounted');
+
+    queryClient.invalidateQueries({ queryKey: ['cars'] });
+
+    const stop = listenForAvailabilityUpdates(() => {
+      console.log('[SSE] invalidating cars');
+      queryClient.invalidateQueries({ queryKey: ['cars'] });
+    });
+
+    return stop;
+  }, []);
 
   return (
     <View style={styles.container}>
