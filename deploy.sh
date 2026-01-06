@@ -19,7 +19,7 @@ pnpm build
 
 # start backend
 echo Starting pm2...
-pm2 restart backend || pm2 start /home/deploy/prestige-rent/ecosystem.config.js
+pm2 restart backend || pm2 start /home/deploy/prestige-rent/backend/ecosystem.config.js
 
 echo Successfully built backend
 echo

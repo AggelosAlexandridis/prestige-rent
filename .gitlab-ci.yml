@@ -31,7 +31,7 @@ backend:
       pnpm prisma db push
       pnpm build
 
-      pm2 reload backend || pm2 start /home/deploy/prestige-rent/ecosystem.config.js
+      pm2 reload backend || pm2 start /home/deploy/prestige-rent/backend/ecosystem.config.js
       EOF
 
 
