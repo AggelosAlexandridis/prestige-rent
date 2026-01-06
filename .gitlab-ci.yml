@@ -1,9 +1,48 @@
-variables:
-  GIT_STRATEGY: none
+stages:
+  - backend
+  - frontend
 
-test_runner:
-  stage: test
+default:
   tags:
     - deploy
+  only:
+    - master
+
+backend:
+  stage: backend
   script:
-    - echo "RUNNER WORKS"
+    - sudo -u deploy bash <<'EOF'
+      echo "Starting backend deployment"
+      cd /home/deploy/prestige-rent/backend
+      
+      rm -rf node_modules dist pnpm-lock.yaml
+      
+      git pull origin master
+      pnpm install
+      pnpm prisma generate
+      pnpm prisma db push
+      pnpm build
+      
+      pm2 restart backend || pm2 start /home/deploy/prestige-rent/ecosystem.config.js
+      echo "Backend deployment finished"
+      EOF
+
+frontend:
+  stage: frontend
+  script:
+    - sudo -u deploy bash <<'EOF'
+      echo "Starting frontend deployment"
+      cd /home/deploy/prestige-rent/frontend
+      
+      rm -rf node_modules dist yarn.lock
+      yarn install
+      yarn build
+      EOF
+
+    # root-required steps
+    - sudo rm -rf /var/www/frontend
+    - sudo mkdir -p /var/www/frontend
+    - sudo cp -r /home/deploy/prestige-rent/frontend/dist/. /var/www/frontend/
+    - sudo chown -R www-data:www-data /var/www/frontend
+    - sudo chmod 755 /var/www/frontend
+    - sudo nginx -t
