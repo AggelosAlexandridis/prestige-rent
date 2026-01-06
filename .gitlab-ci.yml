@@ -8,31 +8,32 @@ default:
 
 backend:
   stage: backend
-  only:
-    - master
   script:
-    - sudo -u deploy bash <<'EOF'
+    - |
+      sudo -u deploy bash <<'EOF'
       echo "Starting backend deployment"
       cd /home/deploy/prestige-rent/backend
-      
+
       rm -rf node_modules dist pnpm-lock.yaml
-      
+
       git pull origin master
       pnpm install
       pnpm prisma generate
       pnpm prisma db push
       pnpm build
-      
+
       pm2 restart backend || pm2 start /home/deploy/prestige-rent/ecosystem.config.js
       echo "Backend deployment finished"
       EOF
+
 
 frontend:
   stage: frontend
   only:
     - master
   script:
-    - sudo -u deploy bash <<'EOF'
+    - |
+      sudo -u deploy bash <<'EOF'
       echo "Starting frontend deployment"
       cd /home/deploy/prestige-rent/frontend
       
