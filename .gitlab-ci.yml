@@ -10,7 +10,7 @@ backend:
   stage: backend
   script:
     - |
-      sudo -u deploy bash <<'EOF'
+      sudo -iu deploy bash <<'EOF'
       echo "Starting backend deployment"
       cd /home/deploy/prestige-rent/backend
 
