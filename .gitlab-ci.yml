@@ -59,10 +59,14 @@ frontend:
       yarn build
       EOF
 
-    # root-required steps
-    - sudo rm -rf /var/www/frontend
-    - sudo mkdir -p /var/www/frontend
-    - sudo cp -r /home/deploy/prestige-rent/frontend/dist/. /var/www/frontend/
-    - sudo chown -R www-data:www-data /var/www/frontend
-    - sudo chmod 755 /var/www/frontend
-    - sudo nginx -t
+    - |
+      sudo bash <<'EOF'
+      set -e
+    
+      rm -rf /var/www/frontend
+      mkdir -p /var/www/frontend
+      cp -r /home/deploy/prestige-rent/frontend/dist/. /var/www/frontend/
+      chown -R www-data:www-data /var/www/frontend
+      chmod 755 /var/www/frontend
+      nginx -t
+      EOF
