@@ -9,14 +9,18 @@ import Liked from '../screens/Liked';
 import Car from '../screens/Car';
 import Navbar from '../components/Navbar';
 import Bookings from '../screens/Bookings';
+import { useState } from 'react';
 
 function ProtectedLayout() {
+  const [filtersVisible, setFiltersVisible] = useState(false);
+
   return (
     <View style={{ flex: 1 }}>
       <Header />
+
       <View style={{ flex: 1, flexDirection: 'row' }}>
-        <Sidebar />
-        <View style={{ flex: 1 }}>
+        <Sidebar filtersVisible={filtersVisible} setFiltersVisible={setFiltersVisible} />
+        <View style={{ flex: 1, zIndex: 0 }}>
           <Outlet />
         </View>
       </View>

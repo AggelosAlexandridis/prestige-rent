@@ -1,9 +1,10 @@
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { ReactNode } from 'react';
 
 interface Props {
   onClose: () => void;
   isVisible: boolean;
-  popupContext: React.ReactNode;
+  popupContext: ReactNode;
 }
 
 export default function Popup(props: Props) {

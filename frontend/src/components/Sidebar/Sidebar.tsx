@@ -1,54 +1,30 @@
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { Image, Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useNavigate } from 'react-router-dom';
 import { useAppMutation } from '../../Utils/Api';
-import logout from '../../assets/logout.svg';
-import like from '../../assets/like.svg';
-import calendar from '../../assets/calendar.svg';
-import settings from '../../assets/settings.svg';
-import notifications from '../../assets/notifications.svg';
-import notificationsEmpty from '../../assets/notifications-empty.svg';
-import car from '../../assets/car-01.svg';
+import LogoutIcon from '../../assets/logout.svg';
+import LikeIcon from '../../assets/like.svg';
+import CalendarIcon from '../../assets/calendar.svg';
+import SettingsIcon from '../../assets/settings.svg';
+import NotificationsIcon from '../../assets/notifications.svg';
+import NotificationsEmptyIcon from '../../assets/notifications-empty.svg';
+import CarIcon from '../../assets/car-01.svg';
+import FilterIcon from '../../assets/filter.svg';
+import FilterDrawer from './FilterDrawer';
+import SidebarButton from './SidebarButton';
 
-import { useState } from 'react';
-import Config from '../../Utils/Config';
+const SIDEBAR_WIDTH = 80;
+const DRAWER_WIDTH = 300;
 
-function Button({
-  uri,
-  onPress,
-  hideSelected,
-}: {
-  uri: string;
-  onPress: () => void;
-  hideSelected?: boolean;
-}) {
-  const [hover, setHover] = useState<boolean>(false);
-  const [selected, setSelected] = useState<boolean>(false);
-
-  return (
-    <Pressable
-      style={[
-        styles.button,
-        hover && { backgroundColor: Config.HOVER_COLOR },
-        !hideSelected && selected && { backgroundColor: Config.SELECT_COLOR },
-      ]}
-      onPress={() => {
-        onPress();
-      }}
-      onHoverIn={() => setHover(true)}
-      onHoverOut={() => setHover(false)}
-      onFocus={() => setSelected(true)}
-      onBlur={() => setSelected(false)}
-    >
-      <Image source={{ uri: uri }} style={styles.img} />
-    </Pressable>
-  );
+interface Props {
+  filtersVisible: boolean;
+  setFiltersVisible: (filtersVisible: boolean) => void;
 }
 
-export default function Sidebar() {
+export default function Sidebar(props: Props) {
   const navigate = useNavigate();
 
-  const data = [];
+  const notificationsData = [];
 
   const logoutMut = useAppMutation({
     path: 'logout',
@@ -64,17 +40,32 @@ export default function Sidebar() {
   });
 
   return (
-    <View style={styles.container}>
-      <View style={styles.section}>
-        <Button uri={car} onPress={() => navigate('cars')} />
-        <Button uri={calendar} onPress={() => navigate('bookings')} />
-        <Button uri={like} onPress={() => navigate('liked')} />
+    <View style={[styles.wrapper, props.filtersVisible && { width: SIDEBAR_WIDTH + DRAWER_WIDTH }]}>
+      <View style={styles.container}>
+        <View style={styles.section}>
+          <SidebarButton uri={CarIcon} onPress={() => navigate('cars')} />
+          <SidebarButton uri={CalendarIcon} onPress={() => navigate('bookings')} />
+          <SidebarButton uri={LikeIcon} onPress={() => navigate('liked')} />
+          <SidebarButton
+            isSelected={props.filtersVisible}
+            uri={FilterIcon}
+            onPress={() => props.setFiltersVisible(!props.filtersVisible)}
+          />
+        </View>
+        <View style={styles.section}>
+          <SidebarButton
+            uri={notificationsData?.length > 0 ? NotificationsIcon : NotificationsEmptyIcon}
+            onPress={() => {}}
+          />
+          <SidebarButton uri={SettingsIcon} onPress={() => {}} />
+          <SidebarButton
+            uri={LogoutIcon}
+            hideSelected={true}
+            onPress={() => logoutMut.mutate({})}
+          />
+        </View>
       </View>
-      <View style={styles.section}>
-        <Button uri={data?.length > 0 ? notifications : notificationsEmpty} onPress={() => {}} />
-        <Button uri={settings} onPress={() => {}} />
-        <Button uri={logout} hideSelected={true} onPress={() => logoutMut.mutate({})} />
-      </View>
+      {props.filtersVisible && <FilterDrawer />}
     </View>
   );
 }
@@ -87,6 +78,17 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     padding: 20,
     paddingVertical: 20,
+  },
+  wrapper: {
+    flexDirection: 'row',
+    width: SIDEBAR_WIDTH,
+    backgroundColor: '#fff',
+
+    animationKeyframes: {
+      from: { width: SIDEBAR_WIDTH },
+      to: { width: SIDEBAR_WIDTH + DRAWER_WIDTH },
+    },
+    animationDuration: '280ms',
   },
   section: {
     gap: 10,
