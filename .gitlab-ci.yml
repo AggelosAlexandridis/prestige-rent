@@ -42,6 +42,15 @@ frontend:
   script:
     - |
       sudo -u deploy bash <<'EOF'
+      
+      export NVM_DIR="$HOME/.nvm"
+      [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+
+      nvm use --lts
+
+      echo "Node: $(node -v)"
+      echo "yarn: $(yarn -v)"
+      
       echo "Starting frontend deployment"
       cd /home/deploy/prestige-rent/frontend
       
