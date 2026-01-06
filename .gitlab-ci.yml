@@ -10,10 +10,18 @@ backend:
   stage: backend
   script:
     - |
-      sudo -iu deploy bash <<'EOF'
+      sudo -u deploy bash <<'EOF'
       set -euo pipefail
 
-      echo "Starting backend deployment"
+      # Load nvm explicitly
+      export NVM_DIR="$HOME/.nvm"
+      [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+
+      nvm use --lts
+
+      echo "Node: $(node -v)"
+      echo "pnpm: $(pnpm -v)"
+
       cd /home/deploy/prestige-rent/backend
 
       rm -rf node_modules dist pnpm-lock.yaml
@@ -25,7 +33,6 @@ backend:
       pnpm build
 
       pm2 reload backend || pm2 start /home/deploy/prestige-rent/ecosystem.config.js
-      echo "Backend deployment finished"
       EOF
 
 
