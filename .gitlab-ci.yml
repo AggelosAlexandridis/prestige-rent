@@ -11,6 +11,8 @@ backend:
   script:
     - |
       sudo -iu deploy bash <<'EOF'
+      set -euo pipefail
+
       echo "Starting backend deployment"
       cd /home/deploy/prestige-rent/backend
 
@@ -22,7 +24,7 @@ backend:
       pnpm prisma db push
       pnpm build
 
-      pm2 restart backend || pm2 start /home/deploy/prestige-rent/ecosystem.config.js
+      pm2 reload backend || pm2 start /home/deploy/prestige-rent/ecosystem.config.js
       echo "Backend deployment finished"
       EOF
 
