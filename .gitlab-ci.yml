@@ -11,16 +11,18 @@ backend:
   script:
     - |
       sudo -u deploy bash <<'EOF'
-      set -euo pipefail
+      set -eo pipefail
 
-      # Load nvm explicitly
       export NVM_DIR="$HOME/.nvm"
+      set +u
       [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+      set -u
 
       nvm use --lts
 
       echo "Node: $(node -v)"
       echo "pnpm: $(pnpm -v)"
+      echo "pm2: $(pm2 -v)"
 
       cd /home/deploy/prestige-rent/backend
 
