@@ -5,11 +5,11 @@ stages:
 default:
   tags:
     - deploy
-  only:
-    - master
 
 backend:
   stage: backend
+  only:
+    - master
   script:
     - sudo -u deploy bash <<'EOF'
       echo "Starting backend deployment"
@@ -29,6 +29,8 @@ backend:
 
 frontend:
   stage: frontend
+  only:
+    - master
   script:
     - sudo -u deploy bash <<'EOF'
       echo "Starting frontend deployment"
