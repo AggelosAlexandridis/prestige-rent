@@ -9,6 +9,7 @@ export default function App() {
   return (
     <PersistQueryClientProvider
       client={queryClient}
+      onSuccess={() => queryClient.invalidateQueries()}
       persistOptions={{
         persister: asyncStoragePersister,
         maxAge: 1000 * 60 * 60 * 24 * 7,
