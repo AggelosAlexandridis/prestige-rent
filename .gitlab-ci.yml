@@ -13,6 +13,9 @@ backend:
   script:
     - |
       sudo -u deploy bash <<'EOF'
+      
+      cd /home/deploy/prestige-rent
+      git pull origin master
 
       export NVM_DIR="$HOME/.nvm"
       [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
@@ -27,7 +30,6 @@ backend:
 
       rm -rf node_modules dist pnpm-lock.yaml
 
-      git pull origin master
       pnpm install
       pnpm prisma generate
       pnpm prisma db push
@@ -35,7 +37,7 @@ backend:
 
       pm2 reload backend || pm2 start /home/deploy/prestige-rent/backend/ecosystem.config.js
       EOF
-
+      
 
 frontend:
   stage: frontend
