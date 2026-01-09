@@ -8,6 +8,8 @@ default:
 
 backend:
   stage: backend
+  only:
+    - master
   script:
     - |
       sudo -u deploy bash <<'EOF'
