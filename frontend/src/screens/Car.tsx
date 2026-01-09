@@ -1,9 +1,9 @@
 import { Image, Pressable, Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { queryClient, useAppMutation, useAppQuery } from '../Utils/Api';
+import { queryClient, useAppMutation, useAppQuery } from '../utils/Api';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import Config from '../Utils/Config';
+import Config from '../utils/Config';
 import DateRangePicker from '../components/DatePicker.web';
 
 interface Props {

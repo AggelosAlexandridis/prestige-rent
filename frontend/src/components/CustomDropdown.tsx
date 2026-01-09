@@ -1,6 +1,6 @@
 import { Image, Pressable, StyleProp, Text, View } from 'react-native';
 import { useEffect, useRef, useState } from 'react';
-import Config from '../Utils/Config';
+import Config from '../utils/Config';
 import ChevronUp from '../assets/chevron-up.svg';
 import ChevronDown from '../assets/chevron-down.svg';
 

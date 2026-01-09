@@ -25,6 +25,8 @@ async function startServer() {
 
   // JWT setup
   await fastify.register(jwt, { secret: process.env.JWT_SECRET || 'su5afub@r14141!!asd' });
+
+  // Static Images Setup
   fastify.register(fastifyStatic, {
     root: path.join(process.cwd(), 'uploads'),
     prefix: '/uploads/',

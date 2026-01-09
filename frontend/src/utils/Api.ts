@@ -3,11 +3,14 @@ import Config from './Config';
 import { QueryClient, useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
+import useLogout from '../hooks/Logout';
 
 const Api = axios.create({
   baseURL: Config.API_BASE_URL,
   timeout: 60000,
 });
+
+const logout = useLogout();
 
 Api.interceptors.request.use(config => {
   const token = localStorage.getItem('token');
@@ -18,6 +21,17 @@ Api.interceptors.request.use(config => {
 
   return config;
 });
+
+Api.interceptors.response.use(
+  response => response,
+  error => {
+    if (error.response?.status === 401) {
+      logout();
+    }
+
+    return Promise.reject(error);
+  }
+);
 
 export default Api;
 
@@ -32,8 +46,8 @@ export const queryClient = new QueryClient({
         return null;
       },
       retry: 1,
-      gcTime: 1000 * 60 * 60 * 24 * 7,
-      staleTime: 1000 * 60 * 20,
+      gcTime: 1000 * 60 * 15,
+      staleTime: 1000 * 60 * 5,
     },
   },
 });

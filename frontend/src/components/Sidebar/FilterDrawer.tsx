@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import Config from '../../Utils/Config';
+import Config from '../../utils/Config';
 import { Dropdown } from '../CustomDropdown';
 import { useState } from 'react';
 import { RangeSlider } from '@react-native-assets/slider';

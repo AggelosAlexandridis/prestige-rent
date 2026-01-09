@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
-import Config from '../Utils/Config';
+import Config from '../utils/Config';
 
 interface Props {
   onPress: () => void;

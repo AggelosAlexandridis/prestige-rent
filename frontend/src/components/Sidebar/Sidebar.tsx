@@ -1,7 +1,6 @@
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { View } from 'react-native';
 import { useNavigate } from 'react-router-dom';
-import { useAppMutation } from '../../Utils/Api';
 import LogoutIcon from '../../assets/logout.svg';
 import LikeIcon from '../../assets/like.svg';
 import CalendarIcon from '../../assets/calendar.svg';
@@ -12,6 +11,7 @@ import CarIcon from '../../assets/car-01.svg';
 import FilterIcon from '../../assets/filter.svg';
 import FilterDrawer from './FilterDrawer';
 import SidebarButton from './SidebarButton';
+import useLogout from '../../hooks/Logout';
 
 const SIDEBAR_WIDTH = 80;
 const DRAWER_WIDTH = 300;
@@ -23,21 +23,9 @@ interface Props {
 
 export default function Sidebar(props: Props) {
   const navigate = useNavigate();
+  const logout = useLogout();
 
   const notificationsData = [];
-
-  const logoutMut = useAppMutation({
-    path: 'logout',
-    mutationOptions: {
-      onSuccess: () => {
-        localStorage.clear();
-        navigate('/login');
-      },
-      onError: (error: any) => {
-        console.log('Error', error);
-      },
-    },
-  });
 
   return (
     <View style={[styles.wrapper, props.filtersVisible && { width: SIDEBAR_WIDTH + DRAWER_WIDTH }]}>
@@ -58,11 +46,7 @@ export default function Sidebar(props: Props) {
             onPress={() => {}}
           />
           <SidebarButton uri={SettingsIcon} onPress={() => {}} />
-          <SidebarButton
-            uri={LogoutIcon}
-            hideSelected={true}
-            onPress={() => logoutMut.mutate({})}
-          />
+          <SidebarButton uri={LogoutIcon} hideSelected={true} onPress={() => logout()} />
         </View>
       </View>
       {props.filtersVisible && <FilterDrawer />}

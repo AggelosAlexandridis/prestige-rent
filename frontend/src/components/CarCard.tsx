@@ -2,10 +2,10 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { Image, Pressable, Text, View } from 'react-native';
 import like from '../assets/like.svg';
 import like_red from '../assets/like_red.svg';
-import { queryClient, useAppMutation } from '../Utils/Api';
+import { queryClient, useAppMutation } from '../utils/Api';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Config from '../Utils/Config';
+import Config from '../utils/Config';
 
 interface CarProps {
   item: any;

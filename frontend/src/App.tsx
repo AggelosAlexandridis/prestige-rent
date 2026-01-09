@@ -2,7 +2,7 @@ import Router from './routes/Router';
 import { StyleSheet, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
-import { asyncStoragePersister, queryClient } from './Utils/Api';
+import { asyncStoragePersister, queryClient } from './utils/Api';
 
 export default function App() {
   EStyleSheet.build({});
@@ -12,7 +12,7 @@ export default function App() {
       onSuccess={() => queryClient.invalidateQueries()}
       persistOptions={{
         persister: asyncStoragePersister,
-        maxAge: 1000 * 60 * 60 * 24 * 7,
+        maxAge: 1000 * 60 * 60 * 24,
       }}
     >
       <View style={styles.container}>

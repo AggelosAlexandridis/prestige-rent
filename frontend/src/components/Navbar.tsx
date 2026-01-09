@@ -2,7 +2,7 @@ import { Image, Pressable, Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import back from '../assets/left-arrow.svg';
 import { useNavigate } from 'react-router-dom';
-import { queryClient } from '../Utils/Api';
+import { queryClient } from '../utils/Api';
 
 interface Props {
   title?: string;

@@ -1,6 +1,6 @@
 import { FlatList, Text, useWindowDimensions, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { useAppQuery } from '../Utils/Api';
+import { useAppQuery } from '../utils/Api';
 import CarCard from '../components/CarCard';
 
 export default function Liked() {
@@ -20,7 +20,7 @@ export default function Liked() {
       <FlatList
         style={styles.list}
         numColumns={numColumns || 1}
-        columnWrapperStyle={styles.row}
+        columnWrapperStyle={numColumns > 1 && styles.row}
         contentContainerStyle={styles.contentContainer}
         data={likedCars?.data || []}
         keyExtractor={item => item.id}

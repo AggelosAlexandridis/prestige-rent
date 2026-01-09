@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Image, Pressable, Text, View } from 'react-native';
 import { useNavigate } from 'react-router-dom';
-import { useAppQuery } from '../../Utils/Api';
+import { useAppQuery } from '../../utils/Api';
 import accountImage from '../../assets/account.svg';
 
 export default function Account() {

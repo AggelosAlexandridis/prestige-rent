@@ -5,7 +5,7 @@ import WidthWrapper from '../components/WidthWrapper';
 import Button from '../components/CustomButton';
 import { useState } from 'react';
 import ErrorPopup from '../components/popups/ErrorPopup';
-import { useAppMutation } from '../Utils/Api';
+import { useAppMutation } from '../utils/Api';
 import { useNavigate } from 'react-router-dom';
 
 export default function Register() {

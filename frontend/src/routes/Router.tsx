@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Outlet, Route, Routes } from 'react-router-dom';
 import Login from '../screens/Login';
 import Register from '../screens/Register';
 import { View } from 'react-native';
@@ -9,7 +9,27 @@ import Liked from '../screens/Liked';
 import Car from '../screens/Car';
 import Navbar from '../components/Navbar';
 import Bookings from '../screens/Bookings';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { jwtDecode } from 'jwt-decode';
+import useLogout from '../hooks/Logout';
+
+type JwtPayload = {
+  exp: number;
+};
+
+const isTokenValid = (): boolean => {
+  const token = localStorage.getItem('token');
+
+  if (!token && token === 'undefined') return false;
+
+  try {
+    const { exp } = jwtDecode<JwtPayload>(token);
+    return exp * 1000 > Date.now();
+  } catch (err) {
+    console.log(err);
+    return false;
+  }
+};
 
 function ProtectedLayout() {
   const [filtersVisible, setFiltersVisible] = useState(false);
@@ -37,15 +57,18 @@ function NavbarLayout(queries: string[][]) {
   );
 }
 
-const isLoggedIn = () => {
-  const token = localStorage.getItem('token');
-  return !!token && token != 'undefined';
-};
-
 function ProtectedRoutes({ children }: any) {
-  if (!isLoggedIn()) {
-    return <Navigate to="/login" replace />;
-  }
+  const logout = useLogout();
+  const valid = isTokenValid();
+
+  useEffect(() => {
+    if (!valid) {
+      logout();
+    }
+  }, [valid, logout]);
+
+  if (!valid) return null;
+
   return children;
 }
 

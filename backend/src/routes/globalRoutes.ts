@@ -52,6 +52,7 @@ export default async function globalRoutes(fastify: FastifyInstance) {
     Body: {
       emailOrUsername: string;
       password: string;
+      rememberMe: boolean;
     };
   }>(
     '/login',
@@ -60,6 +61,7 @@ export default async function globalRoutes(fastify: FastifyInstance) {
         Body: {
           emailOrUsername: string;
           password: string;
+          rememberMe: boolean;
         };
       }>,
       res: FastifyReply
@@ -79,13 +81,12 @@ export default async function globalRoutes(fastify: FastifyInstance) {
         return res.status(401).send({ status: 'error', message: 'Invalid Credentials' });
       }
 
-      const token = fastify.jwt.sign({ userId: user.id }, { expiresIn: '7d' });
+      const token = fastify.jwt.sign(
+        { userId: user.id },
+        { expiresIn: req.body.rememberMe ? '30d' : '4h' }
+      );
 
       return res.send({ status: 'ok', token: token });
     }
   );
-
-  fastify.post('/logout', { preHandler: [fastify.authenticate] }, async (_, reply) => {
-    return reply.code(204).send();
-  });
 }

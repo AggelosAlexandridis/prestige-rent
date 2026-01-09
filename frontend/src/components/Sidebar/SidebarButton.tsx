@@ -1,7 +1,7 @@
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Image, Pressable } from 'react-native';
 import { useState } from 'react';
-import Config from '../../Utils/Config';
+import Config from '../../utils/Config';
 
 export default function SidebarButton({
   uri,

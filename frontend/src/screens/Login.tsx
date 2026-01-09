@@ -5,7 +5,7 @@ import WidthWrapper from '../components/WidthWrapper';
 import Button from '../components/CustomButton';
 import { useState } from 'react';
 import ErrorPopup from '../components/popups/ErrorPopup';
-import Api, { useAppMutation } from '../Utils/Api';
+import Api, { useAppMutation } from '../utils/Api';
 import { useNavigate } from 'react-router-dom';
 
 export default function Login() {
@@ -34,6 +34,7 @@ export default function Login() {
     defaultValues: {
       emailOrUsername: '',
       password: '',
+      rememberMe: false,
     },
   });
 
