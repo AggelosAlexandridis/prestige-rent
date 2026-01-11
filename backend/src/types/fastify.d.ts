@@ -12,6 +12,7 @@ declare module '@fastify/jwt' {
   interface FastifyJWT {
     payload: {
       userId: number;
+      role: string;
     };
     user: User;
   }

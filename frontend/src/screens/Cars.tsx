@@ -1,17 +1,30 @@
-import { FlatList, Text, useWindowDimensions, View } from 'react-native';
+import { FlatList, Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { queryClient, useAppQuery } from '../utils/Api';
 import CarCard from '../components/CarCard';
 import { useEffect } from 'react';
 import { listenForAvailabilityUpdates } from '../utils/Realtime';
+import { useOutletContext } from 'react-router-dom';
+
+type LayoutContext = {
+  contentWidth: number;
+  filters: any;
+};
 
 export default function Cars() {
-  const { width } = useWindowDimensions();
+  const { contentWidth, filters } = useOutletContext<LayoutContext>();
+
   const ITEM_WIDTH = 325;
-  const numColumns = Math.max(1, Math.floor(width / ITEM_WIDTH));
+  const GAP = 20;
+  const CONTENT_PADDING = 10 * 2;
+
+  const availableWidth = Math.max(0, contentWidth - CONTENT_PADDING);
+
+  const numColumns = Math.max(1, Math.floor((availableWidth + GAP) / (ITEM_WIDTH + GAP)));
 
   const cars = useAppQuery({
     path: 'cars',
+    params: filters,
   });
 
   useEffect(() => {
@@ -19,12 +32,10 @@ export default function Cars() {
 
     queryClient.invalidateQueries({ queryKey: ['cars'] });
 
-    const stop = listenForAvailabilityUpdates(() => {
+    return listenForAvailabilityUpdates(() => {
       console.log('[SSE] invalidating cars');
       queryClient.invalidateQueries({ queryKey: ['cars'] });
     });
-
-    return stop;
   }, []);
 
   return (
@@ -34,6 +45,7 @@ export default function Cars() {
       >{`${cars?.data?.length > 0 ? `${cars?.data?.length} ${cars?.data?.length === 1 ? 'car' : 'cars'} to rent!` : 'No cars available.'}`}</Text>
       <FlatList
         key={numColumns}
+        refreshing={cars.isPending}
         style={styles.list}
         numColumns={numColumns || 1}
         columnWrapperStyle={numColumns > 1 && styles.row}

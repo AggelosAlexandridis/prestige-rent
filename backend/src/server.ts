@@ -3,9 +3,9 @@ import cors from '@fastify/cors';
 import jwt from '@fastify/jwt';
 import globalRoutes from './routes/globalRoutes';
 import account from './routes/account';
-import cars from './routes/cars';
-import likes from './routes/likes';
-import bookings from './routes/bookings';
+import cars from './routes/client/cars';
+import likes from './routes/client/likes';
+import bookings from './routes/client/bookings';
 import { eventsRoute } from './routes/events';
 import path from 'path';
 import fastifyStatic from '@fastify/static';
@@ -35,10 +35,10 @@ async function startServer() {
   // Middleware
   fastify.decorate('authenticate', async (req: FastifyRequest, res: FastifyReply) => {
     try {
-      const payload = await req.jwtVerify<{ userId: number }>();
+      const payload = await req.jwtVerify<{ userId: number; role: string }>();
 
       const user = await prismaClient.user.findFirst({
-        where: { id: payload.userId },
+        where: { id: payload.userId, role: payload.role },
       });
 
       if (!user) {
@@ -54,9 +54,14 @@ async function startServer() {
   // Routes
   await fastify.register(globalRoutes, { prefix: '/api' });
   await fastify.register(account, { prefix: '/api/account' });
+
+  // Client Routes
   await fastify.register(cars, { prefix: '/api/cars' });
   await fastify.register(bookings, { prefix: '/api/bookings' });
   await fastify.register(likes, { prefix: '/api/likes' });
+
+  // Admin Routes
+
   // Events route
   await fastify.register(eventsRoute, { prefix: '/api' });
 

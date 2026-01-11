@@ -1,31 +1,17 @@
-import { useEffect } from 'react';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Image, Pressable, Text, View } from 'react-native';
-import { useNavigate } from 'react-router-dom';
-import { useAppQuery } from '../../utils/Api';
 import accountImage from '../../assets/account.svg';
+import useAccount from '../../hooks/Account';
 
 export default function Account() {
-  const navigate = useNavigate();
-
-  const account = useAppQuery({
-    path: 'account',
-  });
-
-  useEffect(() => {
-    console.log('ACC', account.data);
-  }, [account]);
-
+  const account = useAccount();
   return (
     <View style={styles.container}>
       <View style={styles.accountWrapper}>
         <Pressable style={styles.homeButton} onPress={() => {}}>
-          <Image
-            source={{ uri: account?.data?.profile_image || accountImage }}
-            style={styles.account}
-          />
+          <Image source={{ uri: account?.profile_image || accountImage }} style={styles.account} />
         </Pressable>
-        <Text style={styles.accountNameText}>{account?.data?.username}</Text>
+        <Text style={styles.accountNameText}>{account?.username}</Text>
       </View>
     </View>
   );

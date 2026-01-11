@@ -11,6 +11,7 @@ export default async function account(fastify: FastifyInstance) {
           id: true,
           email: true,
           username: true,
+          role: true,
         },
         where: {
           id: req.user.id,

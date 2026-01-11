@@ -1,10 +1,11 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { BASE_URL, prismaClient } from '../utils/db';
+import { BASE_URL, prismaClient } from '../../utils/db';
+import { allowRoles } from '../../utils/authorize';
 
 export default async function likes(fastify: FastifyInstance) {
   fastify.get(
     '/',
-    { preHandler: [fastify.authenticate] },
+    { preHandler: [fastify.authenticate, allowRoles(['admin', 'client'])] },
     async (req: FastifyRequest, res: FastifyReply) => {
       const data = await prismaClient.car.findMany({
         include: {
@@ -45,7 +46,7 @@ export default async function likes(fastify: FastifyInstance) {
     Querystring: { car_id: string };
   }>(
     '/',
-    { preHandler: [fastify.authenticate] },
+    { preHandler: [fastify.authenticate, allowRoles(['admin', 'client'])] },
     async (req: FastifyRequest<{ Querystring: { car_id: string } }>, res: FastifyReply) => {
       const data = await prismaClient.likes.upsert({
         where: {
@@ -72,7 +73,7 @@ export default async function likes(fastify: FastifyInstance) {
     Querystring: { car_id: string };
   }>(
     '/',
-    { preHandler: [fastify.authenticate] },
+    { preHandler: [fastify.authenticate, allowRoles(['admin', 'client'])] },
     async (req: FastifyRequest<{ Querystring: { car_id: string } }>, res: FastifyReply) => {
       const carId = Number(req.query?.car_id);
 

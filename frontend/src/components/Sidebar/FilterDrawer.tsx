@@ -2,8 +2,10 @@ import { Pressable, Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Config from '../../utils/Config';
 import { Dropdown } from '../CustomDropdown';
-import { useState } from 'react';
 import { RangeSlider } from '@react-native-assets/slider';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+import { useEffect } from 'react';
+import { useAppQuery } from '../../utils/Api';
 
 function Thumb({ value }: { value: number }) {
   return (
@@ -31,50 +33,104 @@ function Thumb({ value }: { value: number }) {
   );
 }
 
-export default function FilterDrawer() {
-  const [brand, setBrand] = useState<string>();
-  const [model, setModel] = useState<string>();
-  const [range, setRange] = useState<[number, number]>([0, 200]);
+interface Props {
+  filters: any;
+  setFilters: (filters: any) => void;
+}
+
+export default function FilterDrawer(props: Props) {
+  const { control, handleSubmit, reset, getValues } = useForm({
+    defaultValues: {
+      brand: '',
+      model: '',
+      price_range: [0, 500],
+    },
+  });
+
+  const brand = useWatch({
+    control,
+    name: 'brand',
+  });
+
+  const watchFilters = useWatch({ control });
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      props.setFilters(watchFilters);
+    }, 300);
+
+    return () => clearTimeout(t);
+  }, [watchFilters]);
+
+  const brands = useAppQuery({
+    path: 'cars/brands',
+  });
+
+  const models = useAppQuery({
+    path: 'cars/models',
+    params: { brand: getValues()?.brand },
+    queryOptions: {
+      enabled: !!brand,
+    },
+  });
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>{'Filters'}</Text>
-        <Pressable style={styles.resetButton} onPress={() => {}}>
+        <Pressable style={styles.resetButton} onPress={() => reset({})}>
           <Text style={styles.resetButtonText}>{'Reset'}</Text>
         </Pressable>
       </View>
       <View style={styles.brandsDropdowns}>
-        <Dropdown
-          value={brand}
-          placeholder={'Car Brand'}
-          containerStyle={styles.brandContainerDropdown}
-          items={[{ label: 'test', value: 'test' }]}
-          onChange={setBrand}
+        <Controller
+          control={control}
+          name={'brand'}
+          render={({ field: { onChange, value } }) => (
+            <Dropdown
+              value={value}
+              placeholder={'Car Brand'}
+              containerStyle={styles.brandContainerDropdown}
+              items={brands.data || []}
+              onChange={onChange}
+            />
+          )}
         />
-        <Dropdown
-          value={model}
-          disabled={!brand}
-          placeholder={'Car Model'}
-          containerStyle={styles.brandContainerDropdown}
-          items={[{ label: 'test', value: 'test' }]}
-          onChange={setModel}
+        <Controller
+          control={control}
+          name={'model'}
+          render={({ field: { onChange, value } }) => (
+            <Dropdown
+              value={value}
+              disabled={!brand}
+              placeholder={'Car Model'}
+              containerStyle={styles.brandContainerDropdown}
+              items={models.data || []}
+              onChange={onChange}
+            />
+          )}
         />
       </View>
       <View style={styles.priceRangeContainer}>
         <Text style={styles.priceRangeText}>{'Price range per hour'}</Text>
-        <RangeSlider
-          style={{ paddingHorizontal: 30, marginVertical: 35 }}
-          range={range}
-          step={1}
-          minimumRange={0}
-          minimumValue={0}
-          maximumValue={200}
-          crossingAllowed={false}
-          thumbSize={10}
-          thumbStyle={styles.thumb}
-          onValueChange={setRange}
-          CustomThumb={Thumb}
+        <Controller
+          control={control}
+          name={'price_range'}
+          render={({ field: { onChange, value } }) => (
+            <RangeSlider
+              style={{ paddingHorizontal: 30, marginVertical: 35 }}
+              range={value}
+              step={1}
+              minimumRange={0}
+              minimumValue={0}
+              maximumValue={500}
+              crossingAllowed={false}
+              thumbSize={10}
+              thumbStyle={styles.thumb}
+              onValueChange={onChange}
+              CustomThumb={Thumb}
+            />
+          )}
         />
       </View>
     </View>

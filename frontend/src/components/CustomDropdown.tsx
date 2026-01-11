@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import Config from '../utils/Config';
 import ChevronUp from '../assets/chevron-up.svg';
 import ChevronDown from '../assets/chevron-down.svg';
+import Clear from '../assets/cancel.svg';
 
 type Item = {
   label: string;
@@ -43,11 +44,10 @@ export function Dropdown({
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  const selected = (items || []).find((o: any) => o.value === value);
+  const selected = (Array.isArray(items) ? items : [])?.find((o: any) => o.value === value);
 
   return (
     <View ref={ref} style={{ position: 'relative' }}>
-      {' '}
       <Pressable
         disabled={disabled}
         onPress={() => setOpen(v => !v)}
@@ -68,10 +68,27 @@ export function Dropdown({
         <Text selectable={false} style={disabled && { color: Config.DISABLE_COLOR }}>
           {selected?.label || placeholder}
         </Text>
-        <Image
-          source={{ uri: open ? ChevronUp : ChevronDown }}
-          style={{ width: 20, height: 20, resizeMode: 'contain' }}
-        />
+        <View style={{ flexDirection: 'row', gap: 5 }}>
+          <Image
+            source={{ uri: open ? ChevronUp : ChevronDown }}
+            style={{ width: 20, height: 20, resizeMode: 'contain' }}
+          />
+          {selected && (
+            <Pressable
+              onPress={e => {
+                e.stopPropagation();
+                onChange('');
+              }}
+              style={{
+                padding: 2,
+                borderRadius: 4,
+                backgroundColor: 'rgba(0,0,0,0.1)',
+              }}
+            >
+              <Image source={{ uri: Clear }} style={{ width: 14, height: 14 }} />
+            </Pressable>
+          )}
+        </View>
       </Pressable>
       {open && (
         <View
@@ -89,7 +106,7 @@ export function Dropdown({
             boxShadow: '0 6px 18px rgba(0,0,0,0.15)',
           }}
         >
-          {items?.map(option => (
+          {(Array.isArray(items) ? items : [])?.map(option => (
             <Pressable
               key={option.value}
               onPress={() => {

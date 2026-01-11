@@ -1,10 +1,11 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { prismaClient } from '../utils/db';
+import { prismaClient } from '../../utils/db';
+import { allowRoles } from '../../utils/authorize';
 
 export default async function bookings(fastify: FastifyInstance) {
   fastify.get(
     '/',
-    { preHandler: [fastify.authenticate] },
+    { preHandler: [fastify.authenticate, allowRoles(['admin', 'client'])] },
     async (req: FastifyRequest, res: FastifyReply) => {
       const data = await prismaClient.bookings.findMany({
         where: {
@@ -25,7 +26,7 @@ export default async function bookings(fastify: FastifyInstance) {
     Params: { booking_id: string };
   }>(
     '/:booking_id',
-    { preHandler: [fastify.authenticate] },
+    { preHandler: [fastify.authenticate, allowRoles(['admin', 'client'])] },
     async (req: FastifyRequest<{ Params: { booking_id: string } }>, res: FastifyReply) => {
       const data = await prismaClient.bookings.findUnique({
         where: {
@@ -52,7 +53,7 @@ export default async function bookings(fastify: FastifyInstance) {
     };
   }>(
     '/',
-    { preHandler: [fastify.authenticate] },
+    { preHandler: [fastify.authenticate, allowRoles(['admin', 'client'])] },
     async (
       req: FastifyRequest<{
         Querystring: { car_id: string };

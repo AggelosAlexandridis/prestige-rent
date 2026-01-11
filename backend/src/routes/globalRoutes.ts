@@ -82,7 +82,7 @@ export default async function globalRoutes(fastify: FastifyInstance) {
       }
 
       const token = fastify.jwt.sign(
-        { userId: user.id },
+        { userId: user.id, role: user.role },
         { expiresIn: req.body.rememberMe ? '30d' : '4h' }
       );
 

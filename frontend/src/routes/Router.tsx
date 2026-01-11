@@ -1,4 +1,4 @@
-import { BrowserRouter, Outlet, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import Login from '../screens/Login';
 import Register from '../screens/Register';
 import { View } from 'react-native';
@@ -12,6 +12,9 @@ import Bookings from '../screens/Bookings';
 import { useEffect, useState } from 'react';
 import { jwtDecode } from 'jwt-decode';
 import useLogout from '../hooks/Logout';
+import useAccount from '../hooks/Account';
+import AdminCars from '../screens/admin/Cars';
+import AdminUsers from '../screens/admin/Users';
 
 type JwtPayload = {
   exp: number;
@@ -20,7 +23,7 @@ type JwtPayload = {
 const isTokenValid = (): boolean => {
   const token = localStorage.getItem('token');
 
-  if (!token && token === 'undefined') return false;
+  if (!token || token === 'undefined') return false;
 
   try {
     const { exp } = jwtDecode<JwtPayload>(token);
@@ -31,17 +34,30 @@ const isTokenValid = (): boolean => {
   }
 };
 
-function ProtectedLayout() {
+function AppLayout({ hideFilters = false }: { hideFilters?: boolean }) {
   const [filtersVisible, setFiltersVisible] = useState(false);
+  const [contentWidth, setContentWidth] = useState(0);
+  const [filters, setFilters] = useState<any>({});
 
   return (
     <View style={{ flex: 1 }}>
       <Header />
 
       <View style={{ flex: 1, flexDirection: 'row' }}>
-        <Sidebar filtersVisible={filtersVisible} setFiltersVisible={setFiltersVisible} />
-        <View style={{ flex: 1, zIndex: 0 }}>
-          <Outlet />
+        <Sidebar
+          hideFilters={hideFilters}
+          filtersVisible={filtersVisible}
+          setFiltersVisible={setFiltersVisible}
+          filters={filters}
+          setFilters={setFilters}
+        />
+        <View
+          style={{ flex: 1 }}
+          onLayout={(e: any) => {
+            setContentWidth(e.nativeEvent.layout.width);
+          }}
+        >
+          <Outlet context={{ contentWidth, filters }} />
         </View>
       </View>
     </View>
@@ -57,42 +73,66 @@ function NavbarLayout(queries: string[][]) {
   );
 }
 
-function ProtectedRoutes({ children }: any) {
+function AuthGuard() {
   const logout = useLogout();
   const valid = isTokenValid();
 
   useEffect(() => {
-    if (!valid) {
-      logout();
-    }
+    if (!valid) logout();
   }, [valid, logout]);
 
   if (!valid) return null;
+  return <Outlet />;
+}
 
-  return children;
+function RoleGuard({ allowedRoles }: { allowedRoles: ('admin' | 'client')[] }) {
+  const account = useAccount();
+  const logout = useLogout();
+
+  if (!account) return null;
+
+  if (!account.role) {
+    logout();
+    return null;
+  }
+  if (!allowedRoles.includes(account.role)) {
+    return <Navigate to={'/'} replace />;
+  }
+
+  return <Outlet />;
 }
 
 export default function Router() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route
-          element={
-            <ProtectedRoutes>
-              <ProtectedLayout />
-            </ProtectedRoutes>
-          }
-        >
-          <Route path="/" element={<Cars />} />
-          <Route path="/cars" element={<Cars />} />
-          <Route element={<NavbarLayout queries={[['cars'], ['car']]} />}>
-            <Route path="/cars/:car_id" element={<Car />} />
-          </Route>
-          <Route path="/bookings" element={<Bookings />} />
-          <Route path="/liked" element={<Liked />} />
-        </Route>
+        {/* ===== Public ===== */}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+
+        {/* ===== Protected App ===== */}
+        <Route element={<AuthGuard />}>
+          <Route element={<AppLayout />}>
+            {/* Client + Admin */}
+            <Route path="/" element={<Cars />} />
+            <Route path="/cars" element={<Cars />} />
+            <Route path="/bookings" element={<Bookings />} />
+            <Route path="/liked" element={<Liked />} />
+
+            {/* Car details with navbar */}
+            <Route element={<NavbarLayout queries={[['cars'], ['car']]} />}>
+              <Route path="/cars/:car_id" element={<Car />} />
+            </Route>
+
+            {/* ===== Admin ===== */}
+            <Route element={<RoleGuard allowedRoles={['admin']} />}>
+              <Route element={<NavbarLayout queries={[['admin']]} />}>
+                <Route path="/admin/cars" element={<AdminCars />} />
+                <Route path="/admin/users" element={<AdminUsers />} />
+              </Route>
+            </Route>
+          </Route>
+        </Route>
       </Routes>
     </BrowserRouter>
   );

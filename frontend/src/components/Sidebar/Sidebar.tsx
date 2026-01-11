@@ -9,21 +9,27 @@ import NotificationsIcon from '../../assets/notifications.svg';
 import NotificationsEmptyIcon from '../../assets/notifications-empty.svg';
 import CarIcon from '../../assets/car-01.svg';
 import FilterIcon from '../../assets/filter.svg';
+import AdminIcon from '../../assets/admin.svg';
 import FilterDrawer from './FilterDrawer';
 import SidebarButton from './SidebarButton';
 import useLogout from '../../hooks/Logout';
+import useAccount from '../../hooks/Account';
 
 const SIDEBAR_WIDTH = 80;
 const DRAWER_WIDTH = 300;
 
 interface Props {
+  hideFilters: boolean;
   filtersVisible: boolean;
   setFiltersVisible: (filtersVisible: boolean) => void;
+  filters: any;
+  setFilters: (filters: any) => void;
 }
 
 export default function Sidebar(props: Props) {
   const navigate = useNavigate();
   const logout = useLogout();
+  const account = useAccount();
 
   const notificationsData = [];
 
@@ -31,14 +37,19 @@ export default function Sidebar(props: Props) {
     <View style={[styles.wrapper, props.filtersVisible && { width: SIDEBAR_WIDTH + DRAWER_WIDTH }]}>
       <View style={styles.container}>
         <View style={styles.section}>
+          {account?.role === 'admin' && (
+            <SidebarButton uri={AdminIcon} onPress={() => navigate('admin/cars')} />
+          )}
           <SidebarButton uri={CarIcon} onPress={() => navigate('cars')} />
           <SidebarButton uri={CalendarIcon} onPress={() => navigate('bookings')} />
           <SidebarButton uri={LikeIcon} onPress={() => navigate('liked')} />
-          <SidebarButton
-            isSelected={props.filtersVisible}
-            uri={FilterIcon}
-            onPress={() => props.setFiltersVisible(!props.filtersVisible)}
-          />
+          {!props.hideFilters && (
+            <SidebarButton
+              isSelected={props.filtersVisible}
+              uri={FilterIcon}
+              onPress={() => props.setFiltersVisible(!props.filtersVisible)}
+            />
+          )}
         </View>
         <View style={styles.section}>
           <SidebarButton
@@ -49,7 +60,9 @@ export default function Sidebar(props: Props) {
           <SidebarButton uri={LogoutIcon} hideSelected={true} onPress={() => logout()} />
         </View>
       </View>
-      {props.filtersVisible && <FilterDrawer />}
+      {props.filtersVisible && (
+        <FilterDrawer filters={props.filters} setFilters={props.setFilters} />
+      )}
     </View>
   );
 }

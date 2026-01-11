@@ -9,15 +9,20 @@ datasource db {
 }
 
 model User {
-  id           Int        @id @default(autoincrement())
-  username     String?    @unique
-  password     String
-  email        String?    @unique
-  bookings     Bookings[]
-  path         String?
-  deleted      Boolean?   @default(false)
-  deleted_date DateTime?
-  likes        Likes[]
+  id                 Int        @id @default(autoincrement())
+  username           String?    @unique
+  password           String
+  email              String?    @unique
+  role               String     @default("client")
+  first_name         String?
+  last_name          String?
+  age                Int?
+  driving_license_id String?    @unique
+  bookings           Bookings[]
+  path               String?
+  deleted            Boolean?   @default(false)
+  deleted_date       DateTime?
+  likes              Likes[]
 }
 
 model Bookings {
@@ -35,19 +40,75 @@ model Bookings {
   deleted_date DateTime?
 }
 
+enum CarCategory {
+  Sedan
+  SUV
+  Coupe
+  Hatchback
+  Luxury
+  Compact
+  Convertible
+  StationWagon
+  EV
+  Sports
+  Exotic
+}
+
+enum FuelType {
+  Benzin
+  Gas
+  Diesel
+  Electric
+}
+
+enum TransmissionCategory {
+  Manual
+  Automatic
+}
+
+enum Drivetrain {
+  AWD
+  RWD
+  FWD
+}
+
 model Car {
-  id           Int       @id @default(autoincrement())
-  available    Boolean?
-  model        String?
-  brand        String?
-  year         Int?
-  hourly_price Float?
-  path         String?
-  deleted      Boolean?  @default(false)
-  deleted_date DateTime?
+  id            Int                   @id @default(autoincrement())
+  available     Boolean?
+  model         String?
+  brand         String?
+  year          Int?
+  hourly_price  Float?
+  milage        Int?
+  color         String?
+  categories    CarCategories[]
+  fuel_types    CarFuelType[]
+  seats         Int?
+  transmission  TransmissionCategory?
+  drivetrain    Drivetrain?
+  license_plate String?               @unique
+  path          String?
+  deleted       Boolean?              @default(false)
+  deleted_date  DateTime?
 
   bookings Bookings[]
   likes    Likes[]
+}
+
+model CarCategories {
+  car_id   Int
+  car      Car         @relation(fields: [car_id], references: [id], onDelete: Cascade)
+  category CarCategory
+
+  @@id([car_id, category])
+}
+
+model CarFuelType {
+  car_id    Int
+  car       Car      @relation(fields: [car_id], references: [id], onDelete: Cascade)
+  fuel_type FuelType
+
+  @@id([car_id, fuel_type])
 }
 
 model Likes {
