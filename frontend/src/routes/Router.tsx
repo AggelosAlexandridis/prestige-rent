@@ -15,6 +15,7 @@ import useLogout from '../hooks/Logout';
 import useAccount from '../hooks/Account';
 import AdminCars from '../screens/admin/Cars';
 import AdminUsers from '../screens/admin/Users';
+import Settings from '../screens/Settings';
 
 type JwtPayload = {
   exp: number;
@@ -52,7 +53,7 @@ function AppLayout({ hideFilters = false }: { hideFilters?: boolean }) {
           setFilters={setFilters}
         />
         <View
-          style={{ flex: 1 }}
+          style={{ flex: 1, padding: 10 }}
           onLayout={(e: any) => {
             setContentWidth(e.nativeEvent.layout.width);
           }}
@@ -123,11 +124,16 @@ export default function Router() {
             <Route element={<NavbarLayout queries={[['cars'], ['car']]} />}>
               <Route path="/cars/:car_id" element={<Car />} />
             </Route>
+          </Route>
+          <Route element={<AppLayout hideFilters={true} />}>
+            <Route path="/settings" element={<Settings />} />
 
             {/* ===== Admin ===== */}
             <Route element={<RoleGuard allowedRoles={['admin']} />}>
-              <Route element={<NavbarLayout queries={[['admin']]} />}>
+              <Route element={<NavbarLayout queries={[['admin'], ['cars']]} />}>
                 <Route path="/admin/cars" element={<AdminCars />} />
+              </Route>
+              <Route element={<NavbarLayout queries={[['admin'], ['users']]} />}>
                 <Route path="/admin/users" element={<AdminUsers />} />
               </Route>
             </Route>

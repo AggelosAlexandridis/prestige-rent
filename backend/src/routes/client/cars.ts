@@ -15,6 +15,8 @@ export default async function cars(fastify: FastifyInstance) {
       res: FastifyReply
     ) => {
       console.log('FITLERS', req.query);
+      //@ts-ignore
+      const priceRange = req.query?.price_range || req.query?.['price_range[]'];
       const data = await prismaClient.car.findMany({
         include: {
           likes: {
@@ -46,10 +48,10 @@ export default async function cars(fastify: FastifyInstance) {
           ...(req.query?.model && {
             model: req.query.model,
           }),
-          ...(req.query.price_range && {
+          ...(priceRange && {
             AND: [
-              { hourly_price: { gte: Number(req.query.price_range[0]) } },
-              { hourly_price: { lte: Number(req.query.price_range[1]) } },
+              { hourly_price: { gte: Number(priceRange[0]) } },
+              { hourly_price: { lte: Number(priceRange[1]) } },
             ],
           }),
         },

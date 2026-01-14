@@ -9,7 +9,6 @@ import NotificationsIcon from '../../assets/notifications.svg';
 import NotificationsEmptyIcon from '../../assets/notifications-empty.svg';
 import CarIcon from '../../assets/car-01.svg';
 import FilterIcon from '../../assets/filter.svg';
-import AdminIcon from '../../assets/admin.svg';
 import FilterDrawer from './FilterDrawer';
 import SidebarButton from './SidebarButton';
 import useLogout from '../../hooks/Logout';
@@ -37,9 +36,9 @@ export default function Sidebar(props: Props) {
     <View style={[styles.wrapper, props.filtersVisible && { width: SIDEBAR_WIDTH + DRAWER_WIDTH }]}>
       <View style={styles.container}>
         <View style={styles.section}>
-          {account?.role === 'admin' && (
-            <SidebarButton uri={AdminIcon} onPress={() => navigate('admin/cars')} />
-          )}
+          {/*{account?.role === 'admin' && (*/}
+          {/*  <SidebarButton uri={AdminIcon} onPress={() => navigate('admin/cars')} />*/}
+          {/*)}*/}
           <SidebarButton uri={CarIcon} onPress={() => navigate('cars')} />
           <SidebarButton uri={CalendarIcon} onPress={() => navigate('bookings')} />
           <SidebarButton uri={LikeIcon} onPress={() => navigate('liked')} />
@@ -56,7 +55,7 @@ export default function Sidebar(props: Props) {
             uri={notificationsData?.length > 0 ? NotificationsIcon : NotificationsEmptyIcon}
             onPress={() => {}}
           />
-          <SidebarButton uri={SettingsIcon} onPress={() => {}} />
+          <SidebarButton uri={SettingsIcon} onPress={() => navigate('settings')} />
           <SidebarButton uri={LogoutIcon} hideSelected={true} onPress={() => logout()} />
         </View>
       </View>

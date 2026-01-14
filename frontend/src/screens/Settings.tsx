@@ -1,0 +1,105 @@
+import { Pressable, SectionList, Text, View } from 'react-native';
+import EStyleSheet from 'react-native-extended-stylesheet';
+import Config from '../utils/Config';
+import useAccount from '../hooks/Account';
+import { useNavigate } from 'react-router-dom';
+
+function SettingsItems({ item, index, section }: { item: any; index: number; section: any }) {
+  const isLastItem = index === section?.data?.length - 1;
+
+  return (
+    <View
+      key={index}
+      style={[styles.itemContainer, isLastItem ? styles.sectionEnd : styles.section]}
+    >
+      <Text selectable={false}>{item}</Text>
+    </View>
+  );
+}
+
+export default function Settings() {
+  const account = useAccount();
+  const navigate = useNavigate();
+
+  const data = [
+    {
+      title: 'Account',
+      data: ['Profile'],
+    },
+    { title: 'Settings', data: ['Preferences', 'fasF'] },
+    ...(account?.role === 'admin'
+      ? [
+          {
+            title: 'Admin',
+            data: [
+              <Pressable onPress={() => navigate('/admin/cars')}>
+                <Text>{'Cars'}</Text>
+              </Pressable>,
+              'Users',
+            ],
+          },
+        ]
+      : []),
+  ];
+
+  return (
+    <View style={styles.container}>
+      <SectionList
+        sections={data}
+        style={styles.sectionList}
+        keyExtractor={(item, index) => item + index}
+        renderSectionHeader={({ section: { title } }) => (
+          <View style={styles.header}>
+            <Text selectable={false} style={styles.headerText}>
+              {title}
+            </Text>
+          </View>
+        )}
+        renderItem={({ item, index, section }) => (
+          <SettingsItems key={index} item={item} index={index} section={section} />
+        )}
+      />
+    </View>
+  );
+}
+
+const styles = EStyleSheet.create({
+  container: {
+    flex: 1,
+    padding: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'center',
+    borderWidth: 1,
+    borderRadius: 15,
+    width: 625,
+    marginVertical: 40,
+    backgroundColor: Config.ACCENT_COLOR,
+  },
+  header: {
+    backgroundColor: Config.PRIMARY_COLOR,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    minWidth: 500,
+    borderTopLeftRadius: 10,
+    borderTopRightRadius: 10,
+    marginTop: 20,
+  },
+  headerText: {
+    fontWeight: 'bold',
+    fontSize: 30,
+  },
+  itemContainer: {
+    padding: 20,
+    backgroundColor: '#FFFFFF',
+  },
+  section: {
+    borderBottomWidth: 1,
+    borderColor: Config.DISABLE_COLOR,
+  },
+  sectionEnd: {
+    marginBottom: 15,
+    borderBottomLeftRadius: 10,
+    borderBottomRightRadius: 10,
+  },
+});

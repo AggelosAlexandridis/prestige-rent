@@ -144,7 +144,7 @@ const styles = EStyleSheet.create({
     borderRadius: 10,
     padding: 10,
     paddingVertical: 20,
-    backgroundColor: 'rgba(226,227,226,0.66)',
+    backgroundColor: Config.ACCENT_COLOR,
     boxShadow: '0 4px 12px rgba(0, 0, 0, 0.12)',
     gap: 15,
   },
