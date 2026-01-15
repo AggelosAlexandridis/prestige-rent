@@ -70,11 +70,12 @@ const styles = EStyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     alignSelf: 'center',
-    borderWidth: 1,
     borderRadius: 15,
     width: 625,
     marginVertical: 40,
     backgroundColor: Config.ACCENT_COLOR,
+    boxShadow: '0 8px 30px rgba(0,0,0,0.2)',
+    height: '80%',
   },
   header: {
     backgroundColor: Config.PRIMARY_COLOR,

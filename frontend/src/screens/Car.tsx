@@ -2,7 +2,7 @@ import { Image, Pressable, Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { queryClient, useAppMutation, useAppQuery } from '../utils/Api';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Config from '../utils/Config';
 import DateRangePicker from '../components/DatePicker.web';
 
@@ -51,10 +51,6 @@ export default function Car() {
       },
     },
   });
-
-  useEffect(() => {
-    console.log('CAR', car);
-  }, [car]);
 
   // TODO maybe on the image viewer receive many image uris from the backend in an array and on hover enable left and right arrows
   // that will update a state and based on the state number it'll show the equivalent image from the array at that index

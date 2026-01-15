@@ -1,19 +1,27 @@
 import Fastify, { FastifyReply, FastifyRequest } from 'fastify';
 import cors from '@fastify/cors';
 import jwt from '@fastify/jwt';
+import multipart from '@fastify/multipart';
 import globalRoutes from './routes/globalRoutes';
 import account from './routes/account';
 import cars from './routes/client/cars';
 import likes from './routes/client/likes';
 import bookings from './routes/client/bookings';
+import adminCars from './routes/admin/adminCars';
+import uploadRoutes from './routes/upload';
 import { eventsRoute } from './routes/events';
 import path from 'path';
 import fastifyStatic from '@fastify/static';
 import { prismaClient } from './utils/db';
+import fs from 'fs/promises';
 import './cron/cleanupBookings';
 
 async function startServer() {
   const fastify = Fastify({ logger: true });
+
+  // Make sure uploads directory exists
+  const uploadsDir = path.join(process.cwd(), 'uploads');
+  await fs.mkdir(uploadsDir, { recursive: true });
 
   // Cors setup
   await fastify.register(cors, {
@@ -26,9 +34,16 @@ async function startServer() {
   // JWT setup
   await fastify.register(jwt, { secret: process.env.JWT_SECRET || 'su5afub@r14141!!asd' });
 
+  // Multipart support for file uploads
+  await fastify.register(multipart, {
+    limits: {
+      fileSize: 5 * 1024 * 1024, // 5MB limit
+    },
+  });
+
   // Static Images Setup
   fastify.register(fastifyStatic, {
-    root: path.join(process.cwd(), 'uploads'),
+    root: uploadsDir,
     prefix: '/uploads/',
   });
 
@@ -54,6 +69,7 @@ async function startServer() {
   // Routes
   await fastify.register(globalRoutes, { prefix: '/api' });
   await fastify.register(account, { prefix: '/api/account' });
+  await fastify.register(uploadRoutes, { prefix: '/api/upload' });
 
   // Client Routes
   await fastify.register(cars, { prefix: '/api/cars' });
@@ -61,6 +77,7 @@ async function startServer() {
   await fastify.register(likes, { prefix: '/api/likes' });
 
   // Admin Routes
+  await fastify.register(adminCars, { prefix: '/api/admin/cars' });
 
   // Events route
   await fastify.register(eventsRoute, { prefix: '/api' });

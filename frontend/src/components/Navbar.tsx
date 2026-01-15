@@ -1,12 +1,17 @@
 import { Image, Pressable, Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
+// @ts-ignore
 import back from '../assets/left-arrow.svg';
 import { useNavigate } from 'react-router-dom';
 import { queryClient } from '../utils/Api';
+import TextInput from './TextInput';
 
 interface Props {
   title?: string;
   queries: string[][];
+  showSearch?: boolean;
+  search?: string;
+  onSearch?: (data: string) => void;
 }
 
 export default function Navbar(props: Props) {
@@ -29,6 +34,18 @@ export default function Navbar(props: Props) {
         <Image source={{ uri: back }} style={styles.backImage} />
       </Pressable>
       <Text>{props?.title || ''}</Text>
+      {props?.showSearch && (
+        //@ts-ignore
+        <TextInput
+          style={styles.input}
+          labelStyle={{ color: '#000' }}
+          isRequired={false}
+          showClear={true}
+          label={'Search...'}
+          value={props?.search}
+          onChange={props?.onSearch}
+        />
+      )}
     </View>
   );
 }
@@ -52,5 +69,9 @@ const styles = EStyleSheet.create({
     width: 26,
     height: 26,
     resizeMode: 'contain',
+  },
+  input: {
+    flex: 1,
+    marginHorizontal: 20,
   },
 });

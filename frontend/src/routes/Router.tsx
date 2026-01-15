@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useOutletContext } from 'react-router-dom';
 import Login from '../screens/Login';
 import Register from '../screens/Register';
 import { View } from 'react-native';
@@ -16,6 +16,7 @@ import useAccount from '../hooks/Account';
 import AdminCars from '../screens/admin/Cars';
 import AdminUsers from '../screens/admin/Users';
 import Settings from '../screens/Settings';
+import AdminCar from '../screens/admin/Car';
 
 type JwtPayload = {
   exp: number;
@@ -35,41 +36,55 @@ const isTokenValid = (): boolean => {
   }
 };
 
-function AppLayout({ hideFilters = false }: { hideFilters?: boolean }) {
+function AppLayout({
+  hideFilters = false,
+  hideHeader = false,
+  hideSidebar = false,
+}: {
+  hideFilters?: boolean;
+  hideHeader?: boolean;
+  hideSidebar?: boolean;
+}) {
   const [filtersVisible, setFiltersVisible] = useState(false);
   const [contentWidth, setContentWidth] = useState(0);
   const [filters, setFilters] = useState<any>({});
+  const parentContext = useOutletContext<any>();
 
   return (
     <View style={{ flex: 1 }}>
-      <Header />
+      {!hideHeader && <Header />}
 
       <View style={{ flex: 1, flexDirection: 'row' }}>
-        <Sidebar
-          hideFilters={hideFilters}
-          filtersVisible={filtersVisible}
-          setFiltersVisible={setFiltersVisible}
-          filters={filters}
-          setFilters={setFilters}
-        />
+        {!hideSidebar && (
+          <Sidebar
+            hideFilters={hideFilters}
+            filtersVisible={filtersVisible}
+            setFiltersVisible={setFiltersVisible}
+            filters={filters}
+            setFilters={setFilters}
+          />
+        )}
+
         <View
           style={{ flex: 1, padding: 10 }}
           onLayout={(e: any) => {
             setContentWidth(e.nativeEvent.layout.width);
           }}
         >
-          <Outlet context={{ contentWidth, filters }} />
+          <Outlet context={{ ...parentContext, contentWidth, filters }} />
         </View>
       </View>
     </View>
   );
 }
 
-function NavbarLayout(queries: string[][]) {
+function NavbarLayout({ queries, showSearch }: { queries: string[][]; showSearch?: boolean }) {
+  const [search, setSearch] = useState('');
+
   return (
     <View style={{ flex: 1 }}>
-      <Navbar queries={queries} />
-      <Outlet />
+      <Navbar queries={queries} showSearch={!!showSearch} search={search} onSearch={setSearch} />
+      <Outlet context={{ search, setSearch }} />
     </View>
   );
 }
@@ -130,8 +145,19 @@ export default function Router() {
 
             {/* ===== Admin ===== */}
             <Route element={<RoleGuard allowedRoles={['admin']} />}>
-              <Route element={<NavbarLayout queries={[['admin'], ['cars']]} />}>
-                <Route path="/admin/cars" element={<AdminCars />} />
+              <Route element={<NavbarLayout queries={[['admin'], ['cars']]} showSearch={true} />}>
+                <Route
+                  element={<AppLayout hideFilters={true} hideHeader={true} hideSidebar={true} />}
+                >
+                  <Route path="/admin/cars" element={<AdminCars />} />
+                </Route>
+              </Route>
+              <Route element={<NavbarLayout queries={[['admin'], ['car']]} />}>
+                <Route
+                  element={<AppLayout hideFilters={true} hideHeader={true} hideSidebar={true} />}
+                >
+                  <Route path="/admin/cars/:car_id" element={<AdminCar />} />
+                </Route>
               </Route>
               <Route element={<NavbarLayout queries={[['admin'], ['users']]} />}>
                 <Route path="/admin/users" element={<AdminUsers />} />

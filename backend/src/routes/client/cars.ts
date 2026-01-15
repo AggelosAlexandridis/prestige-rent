@@ -4,13 +4,23 @@ import { allowRoles } from '../../utils/authorize';
 
 export default async function cars(fastify: FastifyInstance) {
   fastify.get<{
-    Querystring: { brand?: string; model?: string; price_range?: [number, number] };
+    Querystring: {
+      search?: string;
+      brand?: string;
+      model?: string;
+      price_range?: [number, number];
+    };
   }>(
     '/',
     { preHandler: [fastify.authenticate, allowRoles(['admin', 'client'])] },
     async (
       req: FastifyRequest<{
-        Querystring: { brand?: string; model?: string; price_range?: [number, number] };
+        Querystring: {
+          search?: string;
+          brand?: string;
+          model?: string;
+          price_range?: [number, number];
+        };
       }>,
       res: FastifyReply
     ) => {
@@ -42,6 +52,12 @@ export default async function cars(fastify: FastifyInstance) {
         },
         where: {
           deleted: false,
+          ...(req.query?.search && {
+            OR: [
+              { brand: { contains: req.query?.search } },
+              { model: { contains: req.query?.search } },
+            ],
+          }),
           ...(req.query?.brand && {
             brand: req.query.brand,
           }),

@@ -10,6 +10,7 @@ import Config from '../utils/Config';
 interface CarProps {
   item: any;
   index: number;
+  fromAdmin?: boolean;
 }
 
 function determineBooking(bookedTill: string) {
@@ -68,7 +69,9 @@ export default function CarCard(props: CarProps) {
     <Pressable
       style={[styles.container, hover && { transform: [{ scale: 1.05 }] }]}
       key={props?.index}
-      onPress={() => navigate(`/cars/${props?.item?.id}`)}
+      onPress={() =>
+        navigate(props?.fromAdmin ? `/admin/cars/${props?.item?.id}` : `/cars/${props?.item?.id}`)
+      }
       onHoverIn={() => setHover(true)}
       onHoverOut={() => setHover(false)}
     >

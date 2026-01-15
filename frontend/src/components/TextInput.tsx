@@ -1,69 +1,110 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
+import { Image, Pressable, Text, TextInput, TextInputProps, View } from 'react-native';
+import Clear from '../assets/cancel.svg';
+import EStyleSheet from 'react-native-extended-stylesheet';
+import IncrementIcon from '../assets/chevron-up.svg';
+import DecrementIcon from '../assets/chevron-down.svg';
 
 interface Props extends TextInputProps {
   label: string;
-  value: string;
-  onChange: (text: string) => void;
+  value: any;
+  onChange: (value: any) => void;
+  onBlur: () => void;
   icon?: React.ReactNode;
   rightIcon?: React.ReactNode;
   showClear?: boolean;
-  error?: boolean;
   style?: any;
   textStyle?: any;
+  labelStyle?: any;
   isRequired?: boolean;
+  keyboardType?: TextInputProps['keyboardType'];
+  viewMode?: boolean;
 }
 
-export default function FloatingLabelInput(props: Props) {
+export default function CustomTextInput(props: Props) {
   const [focused, setFocused] = useState(false);
-  const [filled, setFilled] = useState(!!props.value);
+  const [filled, setFilled] = useState(props.value != null && props.value !== '');
 
   useEffect(() => {
-    setFilled(!!props.value);
+    setFilled(props.value != null && props.value !== '');
   }, [props.value]);
 
-  const handleFocus = () => setFocused(true);
-  const handleBlur = () => setFocused(false);
+  const handleFocus = () => {
+    if (!props.viewMode) {
+      setFocused(true);
+    }
+  };
+
+  const handleBlur = () => {
+    setFocused(false);
+    props?.onBlur?.();
+  };
+
+  const isNumeric = props?.keyboardType === 'numeric' || props?.keyboardType === 'number-pad';
 
   const clear = () => {
-    props.onChange('');
-    setFocused(true);
+    if (isNumeric) {
+      props.onChange(null);
+    } else {
+      props.onChange('');
+    }
+    setFocused(false);
+    props?.onBlur?.();
   };
 
   const isFloating = focused || filled;
+  const displayValue = props.value != null && props.value !== '' ? String(props.value) : '';
+
+  const hasNumericValue = props.value != null && props.value !== '' && !isNaN(Number(props.value));
 
   return (
-    <View style={[styles.container(props.error), props.style]}>
-      {props.icon && <View>{props.icon}</View>}
+    <View style={[styles.container, props.style]}>
+      {props?.icon ? <View>{props.icon}</View> : null}
 
-      <Text style={[styles.label, isFloating ? styles.labelFloating : {}]}>
-        {props.label + ` ${props?.isRequired ?? '*'}`}
-      </Text>
+      <View style={{ flex: 1, justifyContent: 'relative' }}>
+        <Text style={[styles.label, isFloating ? styles.labelFloating : {}, props?.labelStyle]}>
+          {props.label}
+          {props?.isRequired ? ' *' : ''}
+        </Text>
 
-      <TextInput
-        {...props}
-        style={[styles.input, props.textStyle]}
-        value={props.value}
-        onChangeText={props.onChange}
-        onFocus={handleFocus}
-        onBlur={handleBlur}
-      />
+        <TextInput
+          {...props}
+          style={[styles.input, props.textStyle]}
+          value={displayValue}
+          onChangeText={props.viewMode ? undefined : props.onChange}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
+          keyboardType={props?.keyboardType}
+          editable={!props.viewMode}
+        />
+      </View>
 
-      {/*{props.showClear && props.value && (*/}
-      {/*  <Pressable onPress={clear}>*/}
-      {/*    <Ionicons name="close" size={20} />*/}
-      {/*  </Pressable>*/}
-      {/*)}*/}
+      {isNumeric && hasNumericValue && !props.viewMode ? (
+        <View style={styles.numericButtons}>
+          <Pressable onPress={() => props?.onChange(Number(displayValue) + 1)}>
+            <Image source={{ uri: IncrementIcon }} style={{ width: 14, height: 14 }} />
+          </Pressable>
+          <Pressable onPress={() => props?.onChange(Math.max(0, Number(displayValue) - 1))}>
+            <Image source={{ uri: DecrementIcon }} style={{ width: 14, height: 14 }} />
+          </Pressable>
+        </View>
+      ) : null}
 
-      {props.rightIcon && <View>{props.rightIcon}</View>}
+      {props.showClear && props.value != null && props.value !== '' && !props.viewMode ? (
+        <Pressable onPress={clear}>
+          <Image source={{ uri: Clear }} style={{ width: 14, height: 14 }} />
+        </Pressable>
+      ) : null}
+
+      {props?.rightIcon ? <View>{props.rightIcon}</View> : null}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: (error?: boolean) => ({
+const styles = EStyleSheet.create({
+  container: {
     borderWidth: 1,
-    borderColor: error ? 'red' : '#ccc',
+    borderColor: '#ccc',
     borderRadius: 6,
     paddingHorizontal: 12,
     paddingVertical: 16,
@@ -71,7 +112,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-  }),
+    height: 40,
+  },
   input: {
     flex: 1,
     fontSize: 16,
@@ -80,16 +122,21 @@ const styles = StyleSheet.create({
   },
   label: {
     position: 'absolute',
-    left: 12,
-    top: 18,
-    color: '#999',
+    left: 0,
+    top: 0,
+    color: '#000',
     fontSize: 16,
     transition: 'all 0.2s ease',
     pointerEvents: 'none',
   },
   labelFloating: {
-    top: -6,
+    top: -20,
     fontSize: 12,
     color: '#007bff',
+    paddingHorizontal: 4,
+  },
+  numericButtons: {
+    flexDirection: 'row',
+    gap: 8,
   },
 });

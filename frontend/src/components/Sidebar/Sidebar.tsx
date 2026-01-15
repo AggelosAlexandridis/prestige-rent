@@ -12,7 +12,6 @@ import FilterIcon from '../../assets/filter.svg';
 import FilterDrawer from './FilterDrawer';
 import SidebarButton from './SidebarButton';
 import useLogout from '../../hooks/Logout';
-import useAccount from '../../hooks/Account';
 
 const SIDEBAR_WIDTH = 80;
 const DRAWER_WIDTH = 300;
@@ -28,7 +27,6 @@ interface Props {
 export default function Sidebar(props: Props) {
   const navigate = useNavigate();
   const logout = useLogout();
-  const account = useAccount();
 
   const notificationsData = [];
 
@@ -55,7 +53,13 @@ export default function Sidebar(props: Props) {
             uri={notificationsData?.length > 0 ? NotificationsIcon : NotificationsEmptyIcon}
             onPress={() => {}}
           />
-          <SidebarButton uri={SettingsIcon} onPress={() => navigate('settings')} />
+          <SidebarButton
+            uri={SettingsIcon}
+            onPress={() => {
+              navigate('settings');
+              props.setFiltersVisible(false);
+            }}
+          />
           <SidebarButton uri={LogoutIcon} hideSelected={true} onPress={() => logout()} />
         </View>
       </View>

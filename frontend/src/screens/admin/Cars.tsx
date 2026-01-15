@@ -1,87 +1,90 @@
-import { SectionList, Text, View } from 'react-native';
+import { FlatList, Image, Pressable, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { useAppQuery } from '../../utils/Api';
+import { useNavigate, useOutletContext } from 'react-router-dom';
+import CarCard from '../../components/CarCard';
+import { useDebounce } from 'use-debounce';
+import AddIcon from '../../assets/plus.svg';
 import Config from '../../utils/Config';
 
-function AdminSettingsItems({ item, index, section }: { item: any; index: number; section: any }) {
-  const isLastItem = index === section?.data?.length - 1;
-
-  return (
-    <View
-      key={index}
-      style={[styles.itemContainer, isLastItem ? styles.sectionEnd : styles.section]}
-    >
-      <Text selectable={false}>{item}</Text>
-    </View>
-  );
-}
+type LayoutContext = {
+  contentWidth: number;
+  filters: any;
+  search: string;
+  setSearch: (s: string) => void;
+};
 
 export default function AdminCars() {
-  const data = [
-    {
-      title: 'Cars',
-      data: ['Test'],
-    },
-    { title: 'Users', data: ['Test', 'fasF'] },
-  ];
+  const navigate = useNavigate();
+
+  const { contentWidth, filters, search } = useOutletContext<LayoutContext>();
+  const [searchDebounce] = useDebounce(search, 400);
+
+  const ITEM_WIDTH = 325;
+  const GAP = 20;
+  const CONTENT_PADDING = 10 * 2;
+
+  const availableWidth = Math.max(0, contentWidth - CONTENT_PADDING);
+
+  const numColumns = Math.max(1, Math.floor((availableWidth + GAP) / (ITEM_WIDTH + GAP)));
+
+  const cars = useAppQuery({
+    path: 'cars',
+    params: { ...filters, search: searchDebounce },
+  });
 
   return (
     <View style={styles.container}>
-      <SectionList
-        sections={data}
-        style={styles.sectionList}
-        keyExtractor={(item, index) => item + index}
-        renderSectionHeader={({ section: { title } }) => (
-          <View style={styles.header}>
-            <Text selectable={false} style={styles.headerText}>
-              {title}
-            </Text>
-          </View>
-        )}
-        renderItem={({ item, index, section }) => (
-          <AdminSettingsItems key={index} item={item} index={index} section={section} />
-        )}
+      <FlatList
+        key={numColumns}
+        refreshing={cars.isPending}
+        style={styles.list}
+        numColumns={numColumns || 1}
+        columnWrapperStyle={numColumns > 1 && styles.row}
+        contentContainerStyle={styles.contentContainer}
+        data={cars?.data || []}
+        keyExtractor={item => item.id}
+        renderItem={({ item, index }) => <CarCard item={item} index={index} fromAdmin={true} />}
       />
+      <Pressable style={styles.addButton} onPress={() => navigate('/admin/cars/new')}>
+        <Image source={{ uri: AddIcon }} style={styles.addImage} />
+      </Pressable>
     </View>
   );
 }
 
 const styles = EStyleSheet.create({
-  container: {
+  container: { flex: 1, padding: 20 },
+  title: {
+    paddingVertical: 8,
+    fontSize: 22,
+    fontWeight: 500,
+  },
+  list: {
     flex: 1,
-    padding: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
-    alignSelf: 'center',
-    borderWidth: 1,
-    borderRadius: 15,
-    width: 625,
-    marginVertical: 40,
+  },
+  contentContainer: {
+    gap: 20,
+    padding: 10,
+  },
+  row: {
+    gap: 20,
+    marginBottom: 20,
+  },
+  addButton: {
+    position: 'absolute',
+    bottom: 40,
+    right: 80,
     backgroundColor: Config.ACCENT_COLOR,
+    padding: 10,
+    borderRadius: 80,
+    alignItems: 'center',
+    justifyContent: 'center',
+    boxShadow: '0 8px 30px rgba(0,0,0,0.2)',
   },
-  header: {
-    backgroundColor: Config.PRIMARY_COLOR,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    minWidth: 500,
-    borderTopLeftRadius: 10,
-    borderTopRightRadius: 10,
-    marginTop: 20,
-  },
-  headerText: {
-    fontWeight: 'bold',
-    fontSize: 30,
-  },
-  itemContainer: {
-    padding: 20,
-    backgroundColor: '#FFFFFF',
-  },
-  section: {
-    borderBottomWidth: 1,
-    borderColor: Config.DISABLE_COLOR,
-  },
-  sectionEnd: {
-    marginBottom: 15,
-    borderBottomLeftRadius: 10,
-    borderBottomRightRadius: 10,
+  addImage: {
+    width: 36,
+    height: 36,
+    resizeMode: 'contain',
   },
 });

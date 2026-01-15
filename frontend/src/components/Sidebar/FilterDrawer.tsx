@@ -6,6 +6,7 @@ import { RangeSlider } from '@react-native-assets/slider';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useEffect } from 'react';
 import { useAppQuery } from '../../utils/Api';
+import TextInput from '../TextInput';
 
 function Thumb({ value }: { value: number }) {
   return (
@@ -41,6 +42,7 @@ interface Props {
 export default function FilterDrawer(props: Props) {
   const { control, handleSubmit, reset, getValues } = useForm({
     defaultValues: {
+      search: '',
       brand: '',
       model: '',
       price_range: [0, 500],
@@ -82,6 +84,23 @@ export default function FilterDrawer(props: Props) {
           <Text style={styles.resetButtonText}>{'Reset'}</Text>
         </Pressable>
       </View>
+      <Controller
+        control={control}
+        name={'search'}
+        render={({ field: { onChange, value, onBlur } }) => (
+          <TextInput
+            style={styles.inputs}
+            labelStyle={{ color: '#000' }}
+            isRequired={false}
+            showClear={true}
+            label={'Search...'}
+            value={value}
+            onChange={onChange}
+            onBlur={onBlur}
+          />
+        )}
+      />
+
       <View style={styles.brandsDropdowns}>
         <Controller
           control={control}
@@ -187,5 +206,8 @@ const styles = EStyleSheet.create({
   },
   thumb: {
     backgroundColor: Config.PRIMARY_COLOR,
+  },
+  inputs: {
+    backgroundColor: '#FFFFFF',
   },
 });

@@ -72,6 +72,17 @@ enum Drivetrain {
   FWD
 }
 
+enum Colors {
+  Red
+  Black
+  White
+  Blue
+  Yellow
+  Orange
+  Silver
+  Gray
+}
+
 model Car {
   id            Int                   @id @default(autoincrement())
   available     Boolean?
@@ -79,8 +90,8 @@ model Car {
   brand         String?
   year          Int?
   hourly_price  Float?
-  milage        Int?
-  color         String?
+  millage       Int?
+  color         Colors?
   categories    CarCategories[]
   fuel_types    CarFuelType[]
   seats         Int?

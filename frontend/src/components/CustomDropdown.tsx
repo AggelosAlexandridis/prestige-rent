@@ -18,6 +18,7 @@ interface Props {
   containerStyle?: StyleProp<any>;
   dropdownStyle?: StyleProp<any>;
   disabled?: boolean;
+  viewMode?: boolean;
 }
 
 export function Dropdown({
@@ -28,6 +29,7 @@ export function Dropdown({
   disabled,
   containerStyle,
   dropdownStyle,
+  viewMode = false,
 }: Props) {
   const [open, setOpen] = useState(false);
   const ref = useRef<View>(null);
@@ -47,10 +49,10 @@ export function Dropdown({
   const selected = (Array.isArray(items) ? items : [])?.find((o: any) => o.value === value);
 
   return (
-    <View ref={ref} style={{ position: 'relative' }}>
+    <View ref={ref} style={{ position: 'relative', zIndex: open ? 1000 : 1 }}>
       <Pressable
-        disabled={disabled}
-        onPress={() => setOpen(v => !v)}
+        disabled={disabled || viewMode}
+        onPress={() => !viewMode && setOpen(v => !v)}
         style={[
           {
             padding: 10,
@@ -61,6 +63,7 @@ export function Dropdown({
             flexDirection: 'row',
             justifyContent: 'space-between',
             alignItems: 'center',
+            height: 40,
           },
           containerStyle,
         ]}
@@ -68,43 +71,49 @@ export function Dropdown({
         <Text selectable={false} style={disabled && { color: Config.DISABLE_COLOR }}>
           {selected?.label || placeholder}
         </Text>
-        <View style={{ flexDirection: 'row', gap: 5 }}>
-          <Image
-            source={{ uri: open ? ChevronUp : ChevronDown }}
-            style={{ width: 20, height: 20, resizeMode: 'contain' }}
-          />
-          {selected && (
-            <Pressable
-              onPress={e => {
-                e.stopPropagation();
-                onChange('');
-              }}
-              style={{
-                padding: 2,
-                borderRadius: 4,
-                backgroundColor: 'rgba(0,0,0,0.1)',
-              }}
-            >
-              <Image source={{ uri: Clear }} style={{ width: 14, height: 14 }} />
-            </Pressable>
-          )}
-        </View>
+        {!viewMode && (
+          <View style={{ flexDirection: 'row', gap: 5 }}>
+            <Image
+              source={{ uri: open ? ChevronUp : ChevronDown }}
+              style={{ width: 20, height: 20, resizeMode: 'contain' }}
+            />
+            {selected && (
+              <Pressable
+                onPress={e => {
+                  e.stopPropagation();
+                  onChange('');
+                }}
+                style={{
+                  padding: 2,
+                  borderRadius: 4,
+                }}
+              >
+                <Image source={{ uri: Clear }} style={{ width: 14, height: 14 }} />
+              </Pressable>
+            )}
+          </View>
+        )}
       </Pressable>
-      {open && (
+      {open && !viewMode && (
         <View
-          style={{
-            position: 'absolute',
-            top: '100%',
-            left: 0,
-            right: 0,
-            marginTop: 6,
-            backgroundColor: '#fff',
-            borderRadius: 8,
-            borderWidth: 1,
-            borderColor: '#e5e7eb',
-            opacity: 1,
-            boxShadow: '0 6px 18px rgba(0,0,0,0.15)',
-          }}
+          style={[
+            {
+              position: 'absolute',
+              top: '100%',
+              left: 0,
+              right: 0,
+              marginTop: 4,
+              backgroundColor: '#fff',
+              borderRadius: 8,
+              borderWidth: 1,
+              borderColor: '#e5e7eb',
+              boxShadow: '0 6px 18px rgba(0,0,0,0.15)',
+              maxHeight: 250,
+              overflow: 'scroll',
+              zIndex: 1000,
+            },
+            dropdownStyle,
+          ]}
         >
           {(Array.isArray(items) ? items : [])?.map(option => (
             <Pressable
