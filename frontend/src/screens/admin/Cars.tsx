@@ -75,7 +75,7 @@ const styles = EStyleSheet.create({
     position: 'absolute',
     bottom: 40,
     right: 80,
-    backgroundColor: Config.ACCENT_COLOR,
+    backgroundColor: Config.PRIMARY_COLOR,
     padding: 10,
     borderRadius: 80,
     alignItems: 'center',
@@ -86,5 +86,6 @@ const styles = EStyleSheet.create({
     width: 36,
     height: 36,
     resizeMode: 'contain',
+    filter: 'brightness(0) invert(1)',
   },
 });

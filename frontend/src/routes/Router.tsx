@@ -17,6 +17,7 @@ import AdminCars from '../screens/admin/Cars';
 import AdminUsers from '../screens/admin/Users';
 import Settings from '../screens/Settings';
 import AdminCar from '../screens/admin/Car';
+import AdminUser from '../screens/admin/User';
 
 type JwtPayload = {
   exp: number;
@@ -78,13 +79,31 @@ function AppLayout({
   );
 }
 
-function NavbarLayout({ queries, showSearch }: { queries: string[][]; showSearch?: boolean }) {
+function NavbarLayout({
+  queries,
+  showSearch,
+  showViewMode,
+}: {
+  queries: string[][];
+  showSearch?: boolean;
+  showViewMode?: boolean;
+}) {
   const [search, setSearch] = useState('');
+  const [viewMode, setViewMode] = useState<boolean>(true);
+  const [_showViewMode, setShowViewMode] = useState(showViewMode);
 
   return (
     <View style={{ flex: 1 }}>
-      <Navbar queries={queries} showSearch={!!showSearch} search={search} onSearch={setSearch} />
-      <Outlet context={{ search, setSearch }} />
+      <Navbar
+        queries={queries}
+        showSearch={!!showSearch}
+        search={search}
+        onSearch={setSearch}
+        showViewMode={_showViewMode}
+        viewMode={viewMode}
+        setViewMode={setViewMode}
+      />
+      <Outlet context={{ search, setSearch, viewMode, setViewMode, setShowViewMode }} />
     </View>
   );
 }
@@ -152,7 +171,7 @@ export default function Router() {
                   <Route path="/admin/cars" element={<AdminCars />} />
                 </Route>
               </Route>
-              <Route element={<NavbarLayout queries={[['admin'], ['car']]} />}>
+              <Route element={<NavbarLayout queries={[['admin'], ['car']]} showViewMode={true} />}>
                 <Route
                   element={<AppLayout hideFilters={true} hideHeader={true} hideSidebar={true} />}
                 >
@@ -161,6 +180,13 @@ export default function Router() {
               </Route>
               <Route element={<NavbarLayout queries={[['admin'], ['users']]} />}>
                 <Route path="/admin/users" element={<AdminUsers />} />
+              </Route>
+              <Route element={<NavbarLayout queries={[['admin'], ['user']]} showViewMode={true} />}>
+                <Route
+                  element={<AppLayout hideFilters={true} hideHeader={true} hideSidebar={true} />}
+                >
+                  <Route path="/admin/users/:user_id" element={<AdminUser />} />
+                </Route>
               </Route>
             </Route>
           </Route>

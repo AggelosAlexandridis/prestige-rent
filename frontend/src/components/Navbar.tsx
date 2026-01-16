@@ -5,6 +5,8 @@ import back from '../assets/left-arrow.svg';
 import { useNavigate } from 'react-router-dom';
 import { queryClient } from '../utils/Api';
 import TextInput from './TextInput';
+import EditIcon from '../assets/edit.svg';
+import ViewIcon from '../assets/eye.svg';
 
 interface Props {
   title?: string;
@@ -12,6 +14,9 @@ interface Props {
   showSearch?: boolean;
   search?: string;
   onSearch?: (data: string) => void;
+  showViewMode?: boolean;
+  viewMode?: boolean;
+  setViewMode?: (viewMode: boolean) => void;
 }
 
 export default function Navbar(props: Props) {
@@ -46,6 +51,11 @@ export default function Navbar(props: Props) {
           onChange={props?.onSearch}
         />
       )}
+      {props?.showViewMode && (
+        <Pressable style={styles.button} onPress={() => props?.setViewMode(!props?.viewMode)}>
+          <Image source={{ uri: props?.viewMode ? EditIcon : ViewIcon }} style={styles.backImage} />
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -56,6 +66,7 @@ const styles = EStyleSheet.create({
     height: 60,
     padding: 10,
     alignItems: 'center',
+    gap: 5,
   },
   button: {
     backgroundColor: 'rgba(232,232,232,0.47)',

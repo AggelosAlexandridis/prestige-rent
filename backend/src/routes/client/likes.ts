@@ -32,7 +32,7 @@ export default async function likes(fastify: FastifyInstance) {
       }
 
       const formattedData = data.map((car: any) => {
-        const obj = { ...car, path: `${BASE_URL}/uploads/${car.path}`, liked: true };
+        const obj = { ...car, path: `${BASE_URL}/uploads/cars/${car.path}`, liked: true };
         delete obj.likes;
 
         return obj;

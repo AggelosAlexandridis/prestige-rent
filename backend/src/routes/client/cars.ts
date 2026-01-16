@@ -80,7 +80,7 @@ export default async function cars(fastify: FastifyInstance) {
       const formattedData = data.map((car: any) => {
         const obj = {
           ...car,
-          path: `${BASE_URL}/uploads/${car.path}`,
+          path: `${BASE_URL}/uploads/cars/${car.path}`,
           liked: car?.likes?.some((i: any) => i.user_id === req.user.id),
           booked_till: car?.bookings?.[0]?.to_date ?? undefined,
         };
@@ -178,7 +178,7 @@ export default async function cars(fastify: FastifyInstance) {
 
       const formattedData = {
         ...data,
-        path: `${BASE_URL}/uploads/${data.path}`,
+        path: `${BASE_URL}/uploads/cars/${data.path}`,
         liked: data.likes?.some((i: any) => i.user_id === req.user.id),
       };
 

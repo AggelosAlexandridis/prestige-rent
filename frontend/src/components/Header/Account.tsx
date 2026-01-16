@@ -9,7 +9,7 @@ export default function Account() {
     <View style={styles.container}>
       <View style={styles.accountWrapper}>
         <Pressable style={styles.homeButton} onPress={() => {}}>
-          <Image source={{ uri: account?.profile_image || accountImage }} style={styles.account} />
+          <Image source={{ uri: account?.path || accountImage }} style={styles.account} />
         </Pressable>
         <Text style={styles.accountNameText}>{account?.username}</Text>
       </View>

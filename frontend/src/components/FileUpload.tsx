@@ -14,6 +14,7 @@ interface Props {
   style?: any;
   disabled?: boolean;
   viewMode?: boolean;
+  path: string;
 }
 
 export default function FileUpload({
@@ -25,14 +26,16 @@ export default function FileUpload({
   style,
   disabled = false,
   viewMode = false,
+  path,
 }: Props) {
   const [error, setError] = useState<string | null>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
 
   const uploadMutation = useAppMutation({
-    path: 'upload',
+    path,
     method: 'post',
     mutationOptions: {
+      enabled: path,
       onSuccess: (data: any) => {
         onChange(data.path || data.url);
         setError(null);

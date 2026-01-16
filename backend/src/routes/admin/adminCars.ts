@@ -30,7 +30,7 @@ export default async function adminCars(fastify: FastifyInstance) {
 
       const data = {
         ...car,
-        path: `${BASE_URL}/uploads/${path}`,
+        path: `${BASE_URL}/uploads/cars/${path}`,
       };
 
       return res.send({
@@ -60,6 +60,48 @@ export default async function adminCars(fastify: FastifyInstance) {
           }),
           ...(fuel_types && {
             fuel_types: {
+              create: Array.isArray(fuel_types)
+                ? fuel_types.map((fuel: string) => ({ fuel_type: fuel }))
+                : [{ fuel_type: fuel_types }],
+            },
+          }),
+        },
+        include: {
+          categories: true,
+          fuel_types: true,
+        },
+      });
+
+      return res.send({ status: 'success', data });
+    }
+  );
+
+  fastify.put(
+    '/:id',
+    { preHandler: [fastify.authenticate, allowRoles(['admin'])] },
+    async (req: FastifyRequest, res: FastifyReply) => {
+      const { id } = req.params as { id: string };
+
+      // @ts-ignore
+      const { categories, fuel_types, ...carData } = req.body;
+
+      const data = await prismaClient.car.update({
+        where: { id: Number(id) },
+        data: {
+          ...carData,
+          path: carData.path.split('/')[carData.path.split('/').length - 1],
+          ...(categories && {
+            categories: {
+              deleteMany: {},
+              create: Array.isArray(categories)
+                ? categories.map((cat: string) => ({ category: cat }))
+                : [{ category: categories }],
+            },
+          }),
+
+          ...(fuel_types && {
+            fuel_types: {
+              deleteMany: {},
               create: Array.isArray(fuel_types)
                 ? fuel_types.map((fuel: string) => ({ fuel_type: fuel }))
                 : [{ fuel_type: fuel_types }],

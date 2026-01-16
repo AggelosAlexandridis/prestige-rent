@@ -35,7 +35,9 @@ export default function Settings() {
               <Pressable onPress={() => navigate('/admin/cars')}>
                 <Text>{'Cars'}</Text>
               </Pressable>,
-              'Users',
+              <Pressable onPress={() => navigate('/admin/users')}>
+                <Text>{'Users'}</Text>
+              </Pressable>,
             ],
           },
         ]

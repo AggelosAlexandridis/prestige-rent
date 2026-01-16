@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { queryClient, useAppMutation, useAppQuery } from '../../utils/Api';
 import { Controller, useForm } from 'react-hook-form';
 import TextInput from '../../components/TextInput';
@@ -14,12 +14,23 @@ import {
 } from '../../utils/DataHelper';
 import FileUpload from '../../components/FileUpload';
 import Config from '../../utils/Config';
-import { useState } from 'react';
+import { useEffect } from 'react';
+
+type LayoutContext = {
+  viewMode: boolean;
+  setViewMode: (viewMode: boolean) => void;
+  setShowViewMode: (showViewMode: boolean) => void;
+};
 
 export default function AdminCar() {
   const { car_id } = useParams();
-  const [viewMode, setViewMode] = useState<boolean>(car_id !== 'new');
+  const { viewMode, setViewMode, setShowViewMode } = useOutletContext<LayoutContext>();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    setViewMode(car_id !== 'new');
+    setShowViewMode(car_id !== 'new');
+  }, [car_id]);
 
   const car = useAppQuery({
     path: `admin/cars/${car_id}`,
@@ -38,6 +49,24 @@ export default function AdminCar() {
         queryClient.invalidateQueries({ queryKey: ['admin'] });
         console.log(data);
         navigate(`/admin/cars/${data?.data?.id}`);
+      },
+      onError: (err: any) => {
+        console.error(err);
+      },
+    },
+  });
+
+  const updateCar = useAppMutation({
+    path: `admin/cars/${car_id}`,
+    method: 'put',
+    mutationOptions: {
+      enabled: car_id !== 'new',
+      onSuccess: (data: any) => {
+        reset({});
+        queryClient.invalidateQueries({ queryKey: ['cars'] });
+        queryClient.invalidateQueries({ queryKey: ['admin', 'cars'] });
+        console.log(data);
+        setViewMode(true);
       },
       onError: (err: any) => {
         console.error(err);
@@ -66,7 +95,11 @@ export default function AdminCar() {
 
   const submit = (data: any) => {
     console.log(data);
-    saveCar.mutate(data);
+    if (car_id === 'new') {
+      saveCar.mutate(data);
+    } else {
+      updateCar.mutate(data);
+    }
   };
 
   return (
@@ -296,6 +329,7 @@ export default function AdminCar() {
             name={'path'}
             render={({ field: { onChange, value } }) => (
               <FileUpload
+                path={'upload/cars'}
                 value={value}
                 onChange={onChange}
                 label="Upload Car Image"
