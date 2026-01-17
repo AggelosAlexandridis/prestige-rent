@@ -3,5 +3,12 @@
   "email_label": "Email or Username",
   "password_label": "Password",
   "submit_button": "Submit",
-  "no_account": "Don't have an account? Sign up."
+  "no_account": "Don't have an account? Sign up.",
+  "register_header": "Register",
+  "username_label": "Username",
+  "retype_password_label": "Retype password",
+  "already_have_account": "Already have an account? Login.",
+  "home_welcome": "Welcome",
+  "go_to_login": "Go to Login",
+  "go_to_register": "Go to Register"
 }
