@@ -7,9 +7,11 @@ import { useState } from 'react';
 import ErrorPopup from '../components/popups/ErrorPopup';
 import Api, { useAppMutation } from '../Utils/Api';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 export default function Login() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const [popupVisible, setPopupVisible] = useState(false);
 
@@ -46,15 +48,16 @@ export default function Login() {
     <View>
       <WidthWrapper width={500}>
         <View style={styles.container}>
-          <Text style={styles.header}>{'Login'}</Text>
+          <Text style={styles.header}>{t('login_header')}</Text>
+
           <View style={styles.inputsWrapper}>
             <Controller
               control={control}
               name={'emailOrUsername'}
-              rules={{ required: 'Email or Username is required' }}
+              rules={{ required: true }}
               render={({ field: { onChange, value } }) => (
                 <TextInput
-                  label={'Email or Username'}
+                  label={t('email_label')}
                   style={styles.inputs}
                   onChange={onChange}
                   value={value}
@@ -65,11 +68,11 @@ export default function Login() {
             <Controller
               control={control}
               name={'password'}
-              rules={{ required: 'Email or Username is required' }}
+              rules={{ required: true }}
               render={({ field: { onChange, value } }) => (
                 <TextInput
                   secureTextEntry={true}
-                  label={'Password'}
+                  label={t('password_label')}
                   style={styles.inputs}
                   onChange={onChange}
                   value={value}
@@ -78,9 +81,12 @@ export default function Login() {
             />
           </View>
           <View style={styles.buttonWrapper}>
-            <Button text={'Submit'} onPress={handleSubmit(loginMut.mutate, onError)} />
+            <Button
+              text={t('submit_button')}
+              onPress={handleSubmit(data => loginMut.mutate(data), onError)}
+            />
             <Text style={styles.footerText} onPress={() => navigate('/register')}>
-              {"Don't have an account? Sign up."}
+              {t('no_account')}
             </Text>
           </View>
         </View>
@@ -89,7 +95,7 @@ export default function Login() {
       <ErrorPopup
         onClose={() => setPopupVisible(false)}
         isVisible={popupVisible}
-        text={'Missing required fields'}
+        text={t('error_missing_fields')}
       />
     </View>
   );
@@ -126,5 +132,7 @@ const styles = StyleSheet.create({
     paddingTop: 40,
     gap: 10,
   },
-  footerText: {},
+  footerText: {
+    cursor: 'pointer',
+  },
 });

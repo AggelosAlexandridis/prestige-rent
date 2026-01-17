@@ -1,0 +1,14 @@
+{
+  "login_header": "Σύνδεση",
+  "email_label": "Email",
+  "password_label": "Κωδικός",
+  "submit_button": "Υποβολή",
+  "no_account": "Νέος λογαριασμός",
+  "register_header": "Εγγραφή",
+  "username_label": "Όνομα Χρήστη",
+  "retype_password_label": "Επαλήθευση Κωδικού",
+  "already_have_account": "Έχετε ήδη λογαριασμό; Σύνδεση",
+  "home_welcome": "Καλώς ήρθατε",
+  "go_to_login": "Σύνδεση",
+  "go_to_register": "Εγγραφή"
+}

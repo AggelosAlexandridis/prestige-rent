@@ -7,9 +7,11 @@ import { useState } from 'react';
 import ErrorPopup from '../components/popups/ErrorPopup';
 import { useAppMutation } from '../Utils/Api';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 export default function Register() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const [popupVisible, setPopupVisible] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -57,15 +59,15 @@ export default function Register() {
     <View>
       <WidthWrapper width={500}>
         <View style={styles.container}>
-          <Text style={styles.header}>{'Register'}</Text>
+          <Text style={styles.header}>{t('register_header')}</Text>
           <View style={styles.inputsWrapper}>
             <Controller
               control={control}
               name={'email'}
-              rules={{ required: 'Email is required' }}
+              rules={{ required: true }}
               render={({ field: { onChange, value } }) => (
                 <TextInput
-                  label={'Email'}
+                  label={t('email_label')}
                   style={styles.inputs}
                   onChange={onChange}
                   value={value}
@@ -76,12 +78,10 @@ export default function Register() {
             <Controller
               control={control}
               name={'username'}
-              rules={{
-                required: 'Username is required',
-              }}
+              rules={{ required: true }}
               render={({ field: { onChange, value } }) => (
                 <TextInput
-                  label={'Username'}
+                  label={t('username_label')}
                   style={styles.inputs}
                   onChange={onChange}
                   value={value}
@@ -92,16 +92,10 @@ export default function Register() {
             <Controller
               control={control}
               name={'password'}
-              rules={{
-                required: 'Password is required',
-                minLength: {
-                  value: 6,
-                  message: 'Password must be at least 6 characters',
-                },
-              }}
+              rules={{ required: true, minLength: 6 }}
               render={({ field: { onChange, value } }) => (
                 <TextInput
-                  label={'Password'}
+                  label={t('password_label')}
                   secureTextEntry={true}
                   style={styles.inputs}
                   onChange={onChange}
@@ -114,16 +108,13 @@ export default function Register() {
               control={control}
               name={'password_confirmation'}
               rules={{
-                required: 'Password is required',
-                minLength: {
-                  value: 6,
-                  message: 'Password must be at least 6 characters',
-                },
-                validate: value => value === password || "Passwords don't match",
+                required: true,
+                minLength: 6,
+                validate: value => value === password,
               }}
               render={({ field: { onChange, value } }) => (
                 <TextInput
-                  label={'Retype password'}
+                  label={t('retype_password_label')}
                   secureTextEntry={true}
                   style={styles.inputs}
                   onChange={onChange}
@@ -133,9 +124,12 @@ export default function Register() {
             />
           </View>
           <View style={styles.buttonWrapper}>
-            <Button text={'Submit'} onPress={handleSubmit(regMut.mutate, onError)} />
+            <Button
+              text={t('submit_button')}
+              onPress={handleSubmit(data => regMut.mutate(data), onError)}
+            />
             <Text style={styles.footerText} onPress={() => navigate('/login')}>
-              {'Already have an account? Login.'}
+              {t('already_have_account')}
             </Text>
           </View>
         </View>
@@ -181,5 +175,7 @@ const styles = StyleSheet.create({
     paddingTop: 40,
     gap: 10,
   },
-  footerText: {},
+  footerText: {
+    cursor: 'pointer',
+  },
 });

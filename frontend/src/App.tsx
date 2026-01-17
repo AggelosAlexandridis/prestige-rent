@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { asyncStoragePersister, queryClient } from './Utils/Api';
+import './i18n';
 
 export default function App() {
   EStyleSheet.build({});

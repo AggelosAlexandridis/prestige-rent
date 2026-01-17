@@ -1,11 +1,18 @@
 {
   "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["DOM", "DOM.Iterable", "ESNext"],
     "jsx": "react-jsx",
     "moduleResolution": "node",
+    "resolveJsonModule": true,
+    "allowJsonImports": true,
     "types": ["react", "react-native"],
     "paths": {
       "react-native": ["./node_modules/react-native-web"]
     },
-    "allowSyntheticDefaultImports": true
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true
   }
 }
