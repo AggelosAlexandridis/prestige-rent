@@ -4,9 +4,11 @@ import { queryClient, useAppQuery } from '../Utils/Api';
 import CarCard from '../components/CarCard';
 import { useEffect } from 'react';
 import { listenForAvailabilityUpdates } from '../Utils/realtime';
+import { useTranslation } from 'react-i18next';
 
 export default function Cars() {
   const { width } = useWindowDimensions();
+  const { t } = useTranslation();
   const ITEM_WIDTH = 325;
   const numColumns = Math.max(1, Math.floor(width / ITEM_WIDTH));
 
@@ -16,7 +18,6 @@ export default function Cars() {
 
   useEffect(() => {
     console.log('[SSE] effect mounted');
-
     queryClient.invalidateQueries({ queryKey: ['cars'] });
 
     const stop = listenForAvailabilityUpdates(() => {
@@ -27,11 +28,17 @@ export default function Cars() {
     return stop;
   }, []);
 
+  const getHeaderTitle = () => {
+    const count = cars?.data?.length || 0;
+    if (count === 0) return t('no_cars_available');
+
+    const carWord = count === 1 ? t('car_singular') : t('car_plural');
+    return `${count} ${carWord} ${t('to_rent')}`;
+  };
+
   return (
     <View style={styles.container}>
-      <Text
-        style={styles.title}
-      >{`${cars?.data?.length > 0 ? `${cars?.data?.length} ${cars?.data?.length === 1 ? 'car' : 'cars'} to rent!` : 'No cars available.'}`}</Text>
+      <Text style={styles.title}>{getHeaderTitle()}</Text>
       <FlatList
         key={numColumns}
         style={styles.list}
@@ -51,7 +58,7 @@ const styles = EStyleSheet.create({
   title: {
     paddingVertical: 8,
     fontSize: 22,
-    fontWeight: 500,
+    fontWeight: '500',
   },
   list: {
     flex: 1,

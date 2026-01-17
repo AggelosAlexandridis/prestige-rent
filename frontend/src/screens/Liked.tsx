@@ -2,9 +2,11 @@ import { FlatList, Text, useWindowDimensions, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useAppQuery } from '../Utils/Api';
 import CarCard from '../components/CarCard';
+import { useTranslation } from 'react-i18next';
 
 export default function Liked() {
   const { width } = useWindowDimensions();
+  const { t } = useTranslation();
   const ITEM_WIDTH = 325;
   const numColumns = Math.max(1, Math.floor(width / ITEM_WIDTH));
 
@@ -12,11 +14,17 @@ export default function Liked() {
     path: 'likes',
   });
 
+  const getHeaderTitle = () => {
+    const count = likedCars?.data?.length || 0;
+    if (count === 0) return t('no_liked_cars');
+
+    const carWord = count === 1 ? t('car_singular') : t('car_plural');
+    return `${count} ${t('liked')} ${carWord}!`;
+  };
+
   return (
     <View style={styles.container}>
-      <Text
-        style={styles.title}
-      >{`${likedCars?.data?.length > 0 ? `${likedCars?.data?.length} liked ${likedCars?.data?.length === 1 ? 'car' : 'cars'}!` : 'No liked cars yet...'}`}</Text>
+      <Text style={styles.title}>{getHeaderTitle()}</Text>
       <FlatList
         style={styles.list}
         numColumns={numColumns || 1}
@@ -35,7 +43,7 @@ const styles = EStyleSheet.create({
   title: {
     paddingVertical: 8,
     fontSize: 22,
-    fontWeight: 500,
+    fontWeight: '500',
   },
   list: {
     flex: 1,

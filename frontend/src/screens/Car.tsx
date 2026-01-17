@@ -5,6 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import Config from '../Utils/Config';
 import DateRangePicker from '../components/DatePicker.web';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   title?: string;
@@ -30,6 +31,7 @@ function getHoursDifference(range?: [Date, Date]): number {
 export default function Car() {
   const { car_id } = useParams();
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const [range, setRange] = useState<[Date, Date]>();
 
@@ -56,25 +58,25 @@ export default function Car() {
     console.log('CAR', car);
   }, [car]);
 
-  // TODO maybe on the image viewer receive many image uris from the backend in an array and on hover enable left and right arrows
-  // that will update a state and based on the state number it'll show the equivalent image from the array at that index
   return (
     <View style={styles.container}>
       <View style={styles.innerContainer}>
         <Text style={styles.title}>{`${car?.data?.brand} ${car?.data?.model}`}</Text>
         <Image source={{ uri: car?.data?.path }} style={styles.carImage} />
+
         <View style={styles.infoGrid}>
           <View style={styles.col}>
-            <TextField title={'Brand: '} value={car?.data?.brand} />
-            <TextField title={'Year: '} value={car?.data?.year} />
+            <TextField title={t('car_brand')} value={car?.data?.brand} />
+            <TextField title={t('car_year')} value={car?.data?.year} />
           </View>
           <View style={styles.col}>
-            <TextField title={'Model: '} value={car?.data?.model} />
-            <TextField title={'Horsepower: '} value={car?.data?.hp} />
+            <TextField title={t('car_model')} value={car?.data?.model} />
+            <TextField title={t('car_hp')} value={car?.data?.hp} />
           </View>
         </View>
+
         <View style={styles.dateRange}>
-          <Text style={styles.dateRangeText}>{'Book from...'}</Text>
+          <Text style={styles.dateRangeText}>{t('book_from')}</Text>
           <DateRangePicker
             value={{ startDate: new Date() }}
             onChange={({ startDate, endDate }) => {
@@ -98,7 +100,9 @@ export default function Car() {
           disabled={range?.length !== 2}
         >
           <Text selectable={false} style={styles.bookButtonText}>
-            {`Book now ${range?.length !== 2 ? '' : `for ${(getHoursDifference(range) * Number(car?.data?.hourly_price)).toFixed(2)}€`}`}
+            {range?.length !== 2
+              ? t('book_now')
+              : `${t('book_now_for')} ${(getHoursDifference(range) * Number(car?.data?.hourly_price)).toFixed(2)}€`}
           </Text>
         </Pressable>
       </View>
@@ -132,7 +136,7 @@ const styles = EStyleSheet.create({
   carImage: { height: 250, width: '100%', resizeMode: 'contain', marginVertical: 40 },
   bookButton: {
     backgroundColor: Config.PRIMARY_COLOR,
-    width: 220,
+    width: 250,
     height: 45,
     alignItems: 'center',
     justifyContent: 'center',
@@ -140,7 +144,7 @@ const styles = EStyleSheet.create({
   },
   bookButtonText: {
     color: '#FFFFFF',
-    fontSize: 20,
+    fontSize: 18,
   },
   infoGrid: {
     width: '100%',
@@ -160,7 +164,7 @@ const styles = EStyleSheet.create({
   },
   valueText: {
     fontSize: 18,
-    fontWeight: 500,
+    fontWeight: '500',
   },
   dateRange: {
     paddingVertical: 20,
