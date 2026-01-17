@@ -5,20 +5,18 @@ import ChevronUp from '../assets/chevron-up.svg';
 import ChevronDown from '../assets/chevron-down.svg';
 import Clear from '../assets/cancel.svg';
 
-type Item = {
-  label: string;
-  value: string;
-};
+type Item = { label: string; value: string };
 
 interface Props {
-  value?: string;
+  value?: string | string[];
   items: Item[];
   placeholder?: string;
-  onChange: (value: string) => void;
+  onChange: (value: string | string[]) => void;
   containerStyle?: StyleProp<any>;
   dropdownStyle?: StyleProp<any>;
   disabled?: boolean;
   viewMode?: boolean;
+  multiple?: boolean;
 }
 
 export function Dropdown({
@@ -30,6 +28,7 @@ export function Dropdown({
   containerStyle,
   dropdownStyle,
   viewMode = false,
+  multiple = false,
 }: Props) {
   const [open, setOpen] = useState(false);
   const ref = useRef<View>(null);
@@ -41,12 +40,41 @@ export function Dropdown({
         setOpen(false);
       }
     };
-
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  const selected = (Array.isArray(items) ? items : [])?.find((o: any) => o.value === value);
+  const selectedValues: string[] = multiple
+    ? Array.isArray(value)
+      ? value
+      : value
+        ? [value]
+        : []
+    : value
+      ? [value]
+      : [];
+
+  const selectedItems = items.filter(item => selectedValues.includes(item.value));
+
+  const displayText =
+    selectedItems.length > 0 ? selectedItems.map(i => i.label).join(', ') : placeholder;
+
+  const handleSelect = (itemValue: string) => {
+    if (multiple) {
+      const newValues = selectedValues.includes(itemValue)
+        ? selectedValues.filter(v => v !== itemValue)
+        : [...selectedValues, itemValue];
+      onChange(newValues);
+    } else {
+      onChange(itemValue);
+      setOpen(false);
+    }
+  };
+
+  const handleClear = (e: any) => {
+    e.stopPropagation();
+    onChange(multiple ? [] : '');
+  };
 
   return (
     <View ref={ref} style={{ position: 'relative', zIndex: open ? 1000 : 1 }}>
@@ -69,7 +97,7 @@ export function Dropdown({
         ]}
       >
         <Text selectable={false} style={disabled && { color: Config.DISABLE_COLOR }}>
-          {selected?.label || placeholder}
+          {displayText}
         </Text>
         {!viewMode && (
           <View style={{ flexDirection: 'row', gap: 5 }}>
@@ -77,12 +105,9 @@ export function Dropdown({
               source={{ uri: open ? ChevronUp : ChevronDown }}
               style={{ width: 20, height: 20, resizeMode: 'contain' }}
             />
-            {selected && (
+            {selectedItems.length > 0 && (
               <Pressable
-                onPress={e => {
-                  e.stopPropagation();
-                  onChange('');
-                }}
+                onPress={handleClear}
                 style={{
                   padding: 2,
                   borderRadius: 4,
@@ -94,6 +119,7 @@ export function Dropdown({
           </View>
         )}
       </Pressable>
+
       {open && !viewMode && (
         <View
           style={[
@@ -115,21 +141,42 @@ export function Dropdown({
             dropdownStyle,
           ]}
         >
-          {(Array.isArray(items) ? items : [])?.map(option => (
-            <Pressable
-              key={option.value}
-              onPress={() => {
-                onChange(option.value);
-                setOpen(false);
-              }}
-              style={({ hovered }) => ({
-                padding: 10,
-                backgroundColor: hovered ? 'rgba(0,0,0,0.05)' : 'transparent',
-              })}
-            >
-              <Text>{option.label}</Text>
-            </Pressable>
-          ))}
+          {items.map(option => {
+            const isSelected = selectedValues.includes(option.value);
+            return (
+              <Pressable
+                key={option.value}
+                onPress={() => handleSelect(option.value)}
+                style={({ hovered }) => ({
+                  padding: 10,
+                  backgroundColor: hovered ? 'rgba(0,0,0,0.05)' : 'transparent',
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 10,
+                })}
+              >
+                {multiple && (
+                  <View
+                    style={{
+                      width: 18,
+                      height: 18,
+                      borderRadius: 4,
+                      borderWidth: 2,
+                      borderColor: isSelected ? '#3b82f6' : '#d1d5db',
+                      backgroundColor: isSelected ? '#3b82f6' : '#fff',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {isSelected && (
+                      <Text style={{ color: '#fff', fontSize: 12, fontWeight: 'bold' }}>✓</Text>
+                    )}
+                  </View>
+                )}
+                <Text style={{ flex: 1 }}>{option.label}</Text>
+              </Pressable>
+            );
+          })}
         </View>
       )}
     </View>

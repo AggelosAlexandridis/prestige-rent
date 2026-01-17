@@ -6,6 +6,7 @@ import { Controller, useForm } from 'react-hook-form';
 import TextInput from '../../components/TextInput';
 import { Dropdown } from '../../components/CustomDropdown';
 import {
+  aspirationChoices,
   categoryChoices,
   colorChoices,
   drivetrainChoices,
@@ -15,6 +16,7 @@ import {
 import FileUpload from '../../components/FileUpload';
 import Config from '../../utils/Config';
 import { useEffect } from 'react';
+import { showMessage } from 'react-native-flash-message';
 
 type LayoutContext = {
   viewMode: boolean;
@@ -49,9 +51,21 @@ export default function AdminCar() {
         queryClient.invalidateQueries({ queryKey: ['admin'] });
         console.log(data);
         navigate(`/admin/cars/${data?.data?.id}`);
+        showMessage({
+          message: 'Success',
+          description: 'Car created successfully',
+          type: 'success',
+          duration: 2000,
+        });
       },
       onError: (err: any) => {
         console.error(err);
+        showMessage({
+          message: 'Error',
+          description: 'Network Error',
+          type: 'danger',
+          duration: 2000,
+        });
       },
     },
   });
@@ -67,9 +81,21 @@ export default function AdminCar() {
         queryClient.invalidateQueries({ queryKey: ['admin', 'cars'] });
         console.log(data);
         setViewMode(true);
+        showMessage({
+          message: 'Success',
+          description: 'Car updated successfully',
+          type: 'success',
+          duration: 2000,
+        });
       },
       onError: (err: any) => {
         console.error(err);
+        showMessage({
+          message: 'Error',
+          description: 'Network Error',
+          type: 'danger',
+          duration: 2000,
+        });
       },
     },
   });
@@ -79,6 +105,9 @@ export default function AdminCar() {
       brand: '',
       model: '',
       year: new Date().getFullYear(),
+      horsepower: null,
+      aspiration: null,
+      displacement: null,
       hourly_price: 0,
       millage: 0,
       color: null,
@@ -214,6 +243,77 @@ export default function AdminCar() {
           />
           <Controller
             control={control}
+            name={'horsepower'}
+            rules={{
+              validate: value => value > 0 || 'Horsepower must be greater than 0',
+            }}
+            render={({ field: { onChange, value, onBlur } }) => (
+              <TextInput
+                style={styles.inputs}
+                labelStyle={{ color: '#000' }}
+                isRequired={false}
+                showClear={true}
+                label={'Horsepower'}
+                value={value}
+                onChange={text => {
+                  const num = parseInt(text);
+                  onChange(isNaN(num) ? null : num);
+                }}
+                onBlur={onBlur}
+                keyboardType={'numeric'}
+                viewMode={viewMode}
+              />
+            )}
+          />
+          <Controller
+            control={control}
+            name={'aspiration'}
+            render={({ field: { onChange, value, onBlur } }) => (
+              <Dropdown
+                placeholder={'Aspiration'}
+                items={aspirationChoices}
+                onChange={onChange}
+                value={value}
+                viewMode={viewMode}
+              />
+            )}
+          />
+          <Controller
+            control={control}
+            name={'displacement'}
+            rules={{
+              validate: value => value > 0 || 'Displacement must be greater than 0',
+            }}
+            render={({ field: { onChange, value, onBlur } }) => (
+              <TextInput
+                style={styles.inputs}
+                labelStyle={{ color: '#000' }}
+                isRequired={false}
+                showClear={true}
+                label={'Displacement (L)'}
+                value={value}
+                onChange={text => {
+                  if (text === '') {
+                    onChange(null);
+                    return;
+                  }
+                  if (/^\d*\.?\d*$/.test(text)) {
+                    if (text.endsWith('.')) {
+                      onChange(text);
+                    } else {
+                      const num = parseFloat(text);
+                      onChange(isNaN(num) ? null : num);
+                    }
+                  }
+                }}
+                onBlur={onBlur}
+                keyboardType={'decimal-pad'}
+                viewMode={viewMode}
+              />
+            )}
+          />
+          <Controller
+            control={control}
             name={'color'}
             render={({ field: { onChange, value, onBlur } }) => (
               <Dropdown
@@ -225,6 +325,8 @@ export default function AdminCar() {
               />
             )}
           />
+        </View>
+        <View style={styles.col}>
           <Controller
             control={control}
             name={'categories'}
@@ -235,13 +337,11 @@ export default function AdminCar() {
                 onChange={onChange}
                 value={value}
                 viewMode={viewMode}
-
+                multiple={true}
                 //TODO make it take multiple values
               />
             )}
           />
-        </View>
-        <View style={styles.col}>
           <Controller
             control={control}
             name={'fuel_types'}
@@ -252,6 +352,7 @@ export default function AdminCar() {
                 onChange={onChange}
                 value={value}
                 viewMode={viewMode}
+                multiple={true}
 
                 //TODO make it take multiple values
               />

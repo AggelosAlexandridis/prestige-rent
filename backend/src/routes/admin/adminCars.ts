@@ -20,6 +20,10 @@ export default async function adminCars(fastify: FastifyInstance) {
     ) => {
       // TODO na to kanw na epistefei ta pollapla relations gia ta pedia me multiple choice dropdown
       const car = await prismaClient.car.findUnique({
+        include: {
+          categories: true,
+          fuel_types: true,
+        },
         where: {
           id: Number(req.params.car_id),
           deleted: false,
@@ -31,6 +35,8 @@ export default async function adminCars(fastify: FastifyInstance) {
       const data = {
         ...car,
         path: `${BASE_URL}/uploads/cars/${path}`,
+        categories: car?.categories?.map(item => item.category as string),
+        fuel_types: car?.fuel_types?.map(item => item.fuel_type as string),
       };
 
       return res.send({
@@ -77,16 +83,16 @@ export default async function adminCars(fastify: FastifyInstance) {
   );
 
   fastify.put(
-    '/:id',
+    '/:car_id',
     { preHandler: [fastify.authenticate, allowRoles(['admin'])] },
     async (req: FastifyRequest, res: FastifyReply) => {
-      const { id } = req.params as { id: string };
+      const { car_id } = req.params as { car_id: string };
 
       // @ts-ignore
       const { categories, fuel_types, ...carData } = req.body;
 
       const data = await prismaClient.car.update({
-        where: { id: Number(id) },
+        where: { id: Number(car_id) },
         data: {
           ...carData,
           path: carData.path.split('/')[carData.path.split('/').length - 1],
@@ -111,6 +117,27 @@ export default async function adminCars(fastify: FastifyInstance) {
         include: {
           categories: true,
           fuel_types: true,
+        },
+      });
+
+      return res.send({ status: 'success', data });
+    }
+  );
+
+  fastify.delete(
+    '/:car_id',
+    { preHandler: [fastify.authenticate, allowRoles(['admin'])] },
+    async (req: FastifyRequest, res: FastifyReply) => {
+      const { car_id } = req.params as { car_id: string };
+
+      const data = await prismaClient.car.update({
+        where: {
+          id: Number(car_id),
+          deleted: false,
+        },
+        data: {
+          deleted: true,
+          deleted_date: new Date(),
         },
       });
 

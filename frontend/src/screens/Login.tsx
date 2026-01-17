@@ -3,15 +3,12 @@ import TextInput from '../components/TextInput';
 import { Controller, useForm } from 'react-hook-form';
 import WidthWrapper from '../components/WidthWrapper';
 import Button from '../components/CustomButton';
-import { useState } from 'react';
-import ErrorPopup from '../components/popups/ErrorPopup';
 import Api, { useAppMutation } from '../utils/Api';
 import { useNavigate } from 'react-router-dom';
+import { showMessage } from 'react-native-flash-message';
 
 export default function Login() {
   const navigate = useNavigate();
-
-  const [popupVisible, setPopupVisible] = useState(false);
 
   const loginMut = useAppMutation({
     path: 'login',
@@ -24,8 +21,12 @@ export default function Login() {
         navigate('/');
       },
       onError: (error: any) => {
-        console.log('Error', error);
-        setPopupVisible(true);
+        showMessage({
+          message: 'Error',
+          description: 'Network Error',
+          type: 'danger',
+          duration: 2000,
+        });
       },
     },
   });
@@ -39,8 +40,12 @@ export default function Login() {
   });
 
   const onError = (data: any) => {
-    setPopupVisible(true);
-    console.log('ERROR', data);
+    showMessage({
+      message: 'Error',
+      description: 'Login failed',
+      type: 'danger',
+      duration: 2000,
+    });
   };
 
   return (
@@ -53,12 +58,13 @@ export default function Login() {
               control={control}
               name={'emailOrUsername'}
               rules={{ required: 'Email or Username is required' }}
-              render={({ field: { onChange, value } }) => (
+              render={({ field: { onChange, value, onBlur } }) => (
                 <TextInput
                   label={'Email or Username'}
                   style={styles.inputs}
                   onChange={onChange}
                   value={value}
+                  onBlur={onBlur}
                 />
               )}
             />
@@ -67,13 +73,14 @@ export default function Login() {
               control={control}
               name={'password'}
               rules={{ required: 'Email or Username is required' }}
-              render={({ field: { onChange, value } }) => (
+              render={({ field: { onChange, value, onBlur } }) => (
                 <TextInput
                   secureTextEntry={true}
                   label={'Password'}
                   style={styles.inputs}
                   onChange={onChange}
                   value={value}
+                  onBlur={onBlur}
                 />
               )}
             />
@@ -86,12 +93,6 @@ export default function Login() {
           </View>
         </View>
       </WidthWrapper>
-
-      <ErrorPopup
-        onClose={() => setPopupVisible(false)}
-        isVisible={popupVisible}
-        text={'Missing required fields'}
-      />
     </View>
   );
 }

@@ -83,11 +83,20 @@ enum Colors {
   Gray
 }
 
+enum AspirationTypes {
+  Turbocharged
+  Supercharged
+  NA
+}
+
 model Car {
   id            Int                   @id @default(autoincrement())
   available     Boolean?
   model         String?
   brand         String?
+  horsepower    Int?
+  aspiration    AspirationTypes?
+  displacement  Float?
   year          Int?
   hourly_price  Float?
   millage       Int?

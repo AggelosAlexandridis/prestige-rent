@@ -148,4 +148,22 @@ export default async function adminUsers(fastify: FastifyInstance) {
       return res.send({ status: 'success', data });
     }
   );
+
+  fastify.delete(
+    '/:id',
+    { preHandler: [fastify.authenticate, allowRoles(['admin'])] },
+    async (req: FastifyRequest, res: FastifyReply) => {
+      const { id } = req.params as { id: string };
+
+      const data = await prismaClient.user.update({
+        where: { id: Number(id) },
+        data: {
+          deleted: true,
+          deleted_date: new Date(),
+        },
+      });
+
+      return res.send({ status: 'success', data });
+    }
+  );
 }

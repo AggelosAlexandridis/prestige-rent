@@ -40,3 +40,9 @@ export const drivetrainChoices = [
   { label: 'RWD', value: 'RWD' },
   { label: 'FWD', value: 'FWD' },
 ];
+
+export const aspirationChoices = [
+  { label: 'Turbocharged', value: 'Turbocharged' },
+  { label: 'Supercharged', value: 'Supercharged' },
+  { label: 'N/A', value: 'NA' },
+];

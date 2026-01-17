@@ -1,11 +1,14 @@
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Image, Pressable, Text, View } from 'react-native';
-import like from '../assets/like.svg';
-import like_red from '../assets/like_red.svg';
+import UnlikedIcon from '../assets/like.svg';
+import LikedIcon from '../assets/like_red.svg';
 import { queryClient, useAppMutation } from '../utils/Api';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Config from '../utils/Config';
+import { showMessage } from 'react-native-flash-message';
+import DeleteIcon from '../assets/trash.svg';
+import DeleteConfirmationPopup from './popups/DeleteConfirmationPopup';
 
 interface CarProps {
   item: any;
@@ -35,6 +38,7 @@ function determineBooking(bookedTill: string) {
 export default function CarCard(props: CarProps) {
   const navigate = useNavigate();
   const [hover, setHover] = useState(false);
+  const [confirmationVisible, setConfirmationVisible] = useState(false);
 
   const addLike = useAppMutation({
     path: 'likes',
@@ -45,7 +49,12 @@ export default function CarCard(props: CarProps) {
         queryClient.invalidateQueries({ queryKey: ['likes'] });
       },
       onError: (error: any) => {
-        console.log('Error', error);
+        showMessage({
+          message: 'Error',
+          description: 'Network Error',
+          type: 'danger',
+          duration: 2000,
+        });
       },
     },
   });
@@ -60,55 +69,106 @@ export default function CarCard(props: CarProps) {
         queryClient.invalidateQueries({ queryKey: ['likes'] });
       },
       onError: (error: any) => {
-        console.log('Error', error);
+        showMessage({
+          message: 'Error',
+          description: 'Network Error',
+          type: 'danger',
+          duration: 2000,
+        });
+      },
+    },
+  });
+
+  const deleteCar = useAppMutation({
+    path: `admin/cars/${props.item.id}`,
+    method: 'delete',
+    mutationOptions: {
+      enabled: props?.fromAdmin,
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ['cars'] });
+        showMessage({
+          message: 'Success',
+          description: 'Deleted Successfully',
+          type: 'success',
+          duration: 2000,
+        });
+      },
+      onError: (error: any) => {
+        showMessage({
+          message: 'Error',
+          description: 'Network Error',
+          type: 'danger',
+          duration: 2000,
+        });
       },
     },
   });
 
   return (
-    <Pressable
-      style={[styles.container, hover && { transform: [{ scale: 1.05 }] }]}
-      key={props?.index}
-      onPress={() =>
-        navigate(props?.fromAdmin ? `/admin/cars/${props?.item?.id}` : `/cars/${props?.item?.id}`)
-      }
-      onHoverIn={() => setHover(true)}
-      onHoverOut={() => setHover(false)}
-    >
-      <View style={styles.top}>
-        <View
-          style={[
-            styles.availability,
-            props?.item?.available
-              ? { backgroundColor: '#1fc51f' }
-              : { backgroundColor: Config.DISABLE_COLOR, width: 160 },
-          ]}
-        >
-          <Text style={styles.availableText}>
-            {props?.item?.available ? 'Available' : determineBooking(props?.item?.booked_till)}
-          </Text>
+    <>
+      <Pressable
+        style={[styles.container, hover && { transform: [{ scale: 1.05 }] }]}
+        key={props?.index}
+        onPress={() =>
+          navigate(props?.fromAdmin ? `/admin/cars/${props?.item?.id}` : `/cars/${props?.item?.id}`)
+        }
+        onHoverIn={() => setHover(true)}
+        onHoverOut={() => setHover(false)}
+      >
+        <View style={styles.top}>
+          <View
+            style={[
+              styles.availability,
+              props?.item?.available
+                ? { backgroundColor: '#1fc51f' }
+                : { backgroundColor: Config.DISABLE_COLOR, width: 160 },
+            ]}
+          >
+            <Text style={styles.availableText}>
+              {props?.item?.available ? 'Available' : determineBooking(props?.item?.booked_till)}
+            </Text>
+          </View>
+          {props?.fromAdmin ? (
+            <Pressable style={{}} onPress={() => setConfirmationVisible(true)}>
+              <Image source={{ uri: DeleteIcon }} style={styles.like} />
+            </Pressable>
+          ) : (
+            <Pressable
+              style={{}}
+              onPress={() => (props?.item?.liked ? deleteLike.mutate({}) : addLike.mutate({}))}
+            >
+              <Image
+                source={{ uri: props?.item?.liked ? LikedIcon : UnlikedIcon }}
+                style={styles.like}
+              />
+            </Pressable>
+          )}
         </View>
-        <Pressable
-          style={{}}
-          onPress={() => (props?.item?.liked ? deleteLike.mutate({}) : addLike.mutate({}))}
-        >
-          <Image source={{ uri: props?.item?.liked ? like_red : like }} style={styles.like} />
-        </Pressable>
-      </View>
-      <View style={styles.middle}>
-        <Image source={{ uri: props?.item?.path }} style={styles.carImage} />
-      </View>
-      <View style={styles.bottom}>
-        <View style={styles.left}>
-          <Text style={styles.backgroundText}>{props?.item?.brand}</Text>
-          <Text style={styles.foregroundText}>{`${props?.item?.model}, ${props?.item?.year}`}</Text>
+        <View style={styles.middle}>
+          <Image source={{ uri: props?.item?.path }} style={styles.carImage} />
         </View>
-        <View style={styles.right}>
-          <Text style={styles.foregroundText}>{`${props?.item?.hourly_price}€`}</Text>
-          <Text style={styles.backgroundText}>{'/ hour'}</Text>
+        <View style={styles.bottom}>
+          <View style={styles.left}>
+            <Text style={styles.backgroundText}>{props?.item?.brand}</Text>
+            <Text
+              style={styles.foregroundText}
+            >{`${props?.item?.model}, ${props?.item?.year}`}</Text>
+          </View>
+          <View style={styles.right}>
+            <Text style={styles.foregroundText}>{`${props?.item?.hourly_price}€`}</Text>
+            <Text style={styles.backgroundText}>{'/ hour'}</Text>
+          </View>
         </View>
-      </View>
-    </Pressable>
+      </Pressable>
+      <DeleteConfirmationPopup
+        onClose={() => setConfirmationVisible(!confirmationVisible)}
+        isVisible={confirmationVisible}
+        onConfirmation={() => {
+          deleteCar.mutate({});
+          setConfirmationVisible(false);
+        }}
+      />
+    </>
   );
 }
 

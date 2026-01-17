@@ -4,6 +4,8 @@ import Clear from '../assets/cancel.svg';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import IncrementIcon from '../assets/chevron-up.svg';
 import DecrementIcon from '../assets/chevron-down.svg';
+import EyeIcon from '../assets/eye.svg';
+import EyeOffIcon from '../assets/eye-off.svg';
 
 interface Props extends TextInputProps {
   label: string;
@@ -24,10 +26,15 @@ interface Props extends TextInputProps {
 export default function CustomTextInput(props: Props) {
   const [focused, setFocused] = useState(false);
   const [filled, setFilled] = useState(props.value != null && props.value !== '');
+  const [secure, setSecure] = useState(!!props?.secureTextEntry);
 
   useEffect(() => {
     setFilled(props.value != null && props.value !== '');
   }, [props.value]);
+
+  useEffect(() => {
+    setSecure(!!props?.secureTextEntry);
+  }, [props?.secureTextEntry]);
 
   const handleFocus = () => {
     if (!props.viewMode) {
@@ -69,6 +76,7 @@ export default function CustomTextInput(props: Props) {
 
         <TextInput
           {...props}
+          secureTextEntry={secure}
           style={[styles.input, props.textStyle]}
           value={displayValue}
           onChangeText={props.viewMode ? undefined : props.onChange}
@@ -78,6 +86,15 @@ export default function CustomTextInput(props: Props) {
           editable={!props.viewMode}
         />
       </View>
+
+      {props.secureTextEntry && !props.viewMode ? (
+        <Pressable onPress={() => setSecure(prev => !prev)}>
+          <Image
+            source={{ uri: secure ? EyeOffIcon : EyeIcon }}
+            style={{ width: 16, height: 16 }}
+          />
+        </Pressable>
+      ) : null}
 
       {isNumeric && hasNumericValue && !props.viewMode ? (
         <View style={styles.numericButtons}>

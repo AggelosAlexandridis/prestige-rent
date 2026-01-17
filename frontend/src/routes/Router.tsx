@@ -18,6 +18,7 @@ import AdminUsers from '../screens/admin/Users';
 import Settings from '../screens/Settings';
 import AdminCar from '../screens/admin/Car';
 import AdminUser from '../screens/admin/User';
+import FlashMessage from 'react-native-flash-message';
 
 type JwtPayload = {
   exp: number;
@@ -92,6 +93,10 @@ function NavbarLayout({
   const [viewMode, setViewMode] = useState<boolean>(true);
   const [_showViewMode, setShowViewMode] = useState(showViewMode);
 
+  useEffect(() => {
+    setShowViewMode(showViewMode);
+  }, [showViewMode]);
+
   return (
     <View style={{ flex: 1 }}>
       <Navbar
@@ -164,7 +169,15 @@ export default function Router() {
 
             {/* ===== Admin ===== */}
             <Route element={<RoleGuard allowedRoles={['admin']} />}>
-              <Route element={<NavbarLayout queries={[['admin'], ['cars']]} showSearch={true} />}>
+              <Route
+                element={
+                  <NavbarLayout
+                    queries={[['admin'], ['cars']]}
+                    showSearch={true}
+                    showViewMode={false}
+                  />
+                }
+              >
                 <Route
                   element={<AppLayout hideFilters={true} hideHeader={true} hideSidebar={true} />}
                 >
@@ -178,7 +191,15 @@ export default function Router() {
                   <Route path="/admin/cars/:car_id" element={<AdminCar />} />
                 </Route>
               </Route>
-              <Route element={<NavbarLayout queries={[['admin'], ['users']]} />}>
+              <Route
+                element={
+                  <NavbarLayout
+                    queries={[['admin'], ['users']]}
+                    showSearch={true}
+                    showViewMode={false}
+                  />
+                }
+              >
                 <Route path="/admin/users" element={<AdminUsers />} />
               </Route>
               <Route element={<NavbarLayout queries={[['admin'], ['user']]} showViewMode={true} />}>
@@ -192,6 +213,7 @@ export default function Router() {
           </Route>
         </Route>
       </Routes>
+      <FlashMessage position="center" floating />
     </BrowserRouter>
   );
 }

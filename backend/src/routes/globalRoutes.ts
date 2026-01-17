@@ -28,7 +28,11 @@ export default async function globalRoutes(fastify: FastifyInstance) {
       });
 
       if (user) {
-        return res.status(400).send({ status: 'error', message: 'User already exists' });
+        if (user.deleted === false) {
+          return res.status(400).send({ status: 'error', message: 'User already exists' });
+        } else {
+          // reactivate user
+        }
       }
 
       const hashedPasswd = await bcrypt.hash(req.body?.password, 12);

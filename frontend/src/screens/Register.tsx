@@ -3,16 +3,12 @@ import TextInput from '../components/TextInput';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import WidthWrapper from '../components/WidthWrapper';
 import Button from '../components/CustomButton';
-import { useState } from 'react';
-import ErrorPopup from '../components/popups/ErrorPopup';
 import { useAppMutation } from '../utils/Api';
 import { useNavigate } from 'react-router-dom';
+import { showMessage } from 'react-native-flash-message';
 
 export default function Register() {
   const navigate = useNavigate();
-
-  const [popupVisible, setPopupVisible] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
 
   const regMut = useAppMutation({
     path: 'register',
@@ -22,8 +18,12 @@ export default function Register() {
         navigate('/login');
       },
       onError: (error: any) => {
-        console.log('Error', error);
-        setPopupVisible(true);
+        showMessage({
+          message: 'Error',
+          description: 'Network Error',
+          type: 'danger',
+          duration: 2000,
+        });
       },
     },
   });
@@ -46,11 +46,13 @@ export default function Register() {
     const firstError = Object.values(err)[0] as any;
 
     if (firstError?.message) {
-      setErrorMessage(firstError.message);
-      console.log('ERROR MESSAGE:', firstError.message);
+      showMessage({
+        message: 'Error',
+        description: `Registration failed: ${firstError.message}`,
+        type: 'danger',
+        duration: 2000,
+      });
     }
-
-    setPopupVisible(true);
   };
 
   return (
@@ -63,12 +65,13 @@ export default function Register() {
               control={control}
               name={'email'}
               rules={{ required: 'Email is required' }}
-              render={({ field: { onChange, value } }) => (
+              render={({ field: { onChange, value, onBlur } }) => (
                 <TextInput
                   label={'Email'}
                   style={styles.inputs}
                   onChange={onChange}
                   value={value}
+                  onBlur={onBlur}
                 />
               )}
             />
@@ -79,12 +82,13 @@ export default function Register() {
               rules={{
                 required: 'Username is required',
               }}
-              render={({ field: { onChange, value } }) => (
+              render={({ field: { onChange, value, onBlur } }) => (
                 <TextInput
                   label={'Username'}
                   style={styles.inputs}
                   onChange={onChange}
                   value={value}
+                  onBlur={onBlur}
                 />
               )}
             />
@@ -99,13 +103,14 @@ export default function Register() {
                   message: 'Password must be at least 6 characters',
                 },
               }}
-              render={({ field: { onChange, value } }) => (
+              render={({ field: { onChange, value, onBlur } }) => (
                 <TextInput
                   label={'Password'}
                   secureTextEntry={true}
                   style={styles.inputs}
                   onChange={onChange}
                   value={value}
+                  onBlur={onBlur}
                 />
               )}
             />
@@ -121,13 +126,14 @@ export default function Register() {
                 },
                 validate: value => value === password || "Passwords don't match",
               }}
-              render={({ field: { onChange, value } }) => (
+              render={({ field: { onChange, value, onBlur } }) => (
                 <TextInput
                   label={'Retype password'}
                   secureTextEntry={true}
                   style={styles.inputs}
                   onChange={onChange}
                   value={value}
+                  onBlur={onBlur}
                 />
               )}
             />
@@ -140,12 +146,6 @@ export default function Register() {
           </View>
         </View>
       </WidthWrapper>
-
-      <ErrorPopup
-        onClose={() => setPopupVisible(false)}
-        isVisible={popupVisible}
-        text={errorMessage}
-      />
     </View>
   );
 }

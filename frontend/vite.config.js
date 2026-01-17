@@ -14,6 +14,11 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
-    include: ['react-native-web'],
+    include: ['react-native-web', 'react-native-flash-message'],
+    esbuildOptions: {
+      loader: {
+        '.js': 'jsx',
+      },
+    },
   },
 });
