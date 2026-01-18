@@ -6,6 +6,7 @@ import Button from '../components/CustomButton';
 import Api, { useAppMutation } from '../utils/Api';
 import { useNavigate } from 'react-router-dom';
 import { showMessage } from 'react-native-flash-message';
+import CustomCheckbox from '../components/CustomCheckbox';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -39,13 +40,17 @@ export default function Login() {
     },
   });
 
-  const onError = (data: any) => {
-    showMessage({
-      message: 'Error',
-      description: 'Login failed',
-      type: 'danger',
-      duration: 2000,
-    });
+  const onError = (err: any) => {
+    const firstError = Object.values(err)[0] as any;
+
+    if (firstError?.message) {
+      showMessage({
+        message: 'Error',
+        description: `Login failed: ${firstError.message}`,
+        type: 'danger',
+        duration: 2000,
+      });
+    }
   };
 
   return (
@@ -72,7 +77,7 @@ export default function Login() {
             <Controller
               control={control}
               name={'password'}
-              rules={{ required: 'Email or Username is required' }}
+              rules={{ required: 'Password is required' }}
               render={({ field: { onChange, value, onBlur } }) => (
                 <TextInput
                   secureTextEntry={true}
@@ -82,6 +87,15 @@ export default function Login() {
                   value={value}
                   onBlur={onBlur}
                 />
+              )}
+            />
+            <Controller
+              control={control}
+              name={'rememberMe'}
+              render={({ field: { onChange, value } }) => (
+                <View style={styles.checkboxWrapper}>
+                  <CustomCheckbox value={value} onChange={onChange} label="Keep me logged in?" />
+                </View>
               )}
             />
           </View>
@@ -122,10 +136,14 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     gap: 30,
   },
+  checkboxWrapper: {
+    width: 400,
+    alignItems: 'center',
+  },
   buttonWrapper: {
     justifyContent: 'center',
     alignItems: 'center',
-    paddingTop: 40,
+    paddingTop: 20,
     gap: 10,
   },
   footerText: {},

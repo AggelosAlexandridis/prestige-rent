@@ -24,9 +24,26 @@ export default function Settings() {
   const data = [
     {
       title: 'Account',
-      data: ['Profile'],
+      data: [
+        <Pressable onPress={() => navigate('profile')}>
+          <Text>{'Profile'}</Text>
+        </Pressable>,
+        <Pressable onPress={() => navigate('password-reset')}>
+          <Text>{'Change Password'}</Text>
+        </Pressable>,
+      ],
     },
-    { title: 'Settings', data: ['Preferences', 'fasF'] },
+    {
+      title: 'Settings',
+      data: [
+        <Pressable onPress={() => navigate('preferences')}>
+          <Text>{'Preferences'}</Text>
+        </Pressable>,
+        <Pressable onPress={() => navigate('cards')}>
+          <Text>{'Cards'}</Text>
+        </Pressable>,
+      ],
+    },
     ...(account?.role === 'admin'
       ? [
           {
@@ -47,9 +64,9 @@ export default function Settings() {
   return (
     <View style={styles.container}>
       <SectionList
-        sections={data}
+        sections={data || []}
         style={styles.sectionList}
-        keyExtractor={(item, index) => item + index}
+        keyExtractor={(item, index) => `${index}`}
         renderSectionHeader={({ section: { title } }) => (
           <View style={styles.header}>
             <Text selectable={false} style={styles.headerText}>

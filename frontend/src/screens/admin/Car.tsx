@@ -122,12 +122,24 @@ export default function AdminCar() {
     values: car?.data || {},
   });
 
-  const submit = (data: any) => {
-    console.log(data);
+  const onSubmit = (data: any) => {
     if (car_id === 'new') {
       saveCar.mutate(data);
     } else {
       updateCar.mutate(data);
+    }
+  };
+
+  const onError = (err: any) => {
+    const firstError = Object.values(err)[0] as any;
+
+    if (firstError?.message) {
+      showMessage({
+        message: 'Error',
+        description: `Error: ${firstError.message}`,
+        type: 'danger',
+        duration: 2000,
+      });
     }
   };
 
@@ -444,7 +456,7 @@ export default function AdminCar() {
       </View>
       {!viewMode && (
         <View style={styles.buttonWrapper}>
-          <Pressable style={styles.button} onPress={handleSubmit(submit)}>
+          <Pressable style={styles.button} onPress={handleSubmit(onSubmit, onError)}>
             <Text style={styles.buttonText}>{'Save'}</Text>
           </Pressable>
         </View>

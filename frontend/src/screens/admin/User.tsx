@@ -9,6 +9,7 @@ import FileUpload from '../../components/FileUpload';
 import Config from '../../utils/Config';
 import { useEffect } from 'react';
 import useAccount from '../../hooks/Account';
+import { showMessage } from 'react-native-flash-message';
 
 type LayoutContext = {
   viewMode: boolean;
@@ -41,10 +42,22 @@ export default function AdminUser() {
       onSuccess: (data: any) => {
         reset({});
         queryClient.invalidateQueries({ queryKey: ['admin'] });
+        showMessage({
+          message: 'Success',
+          description: 'User created successfully',
+          type: 'success',
+          duration: 2000,
+        });
         navigate(`/admin/users/${data?.data?.id}`);
       },
       onError: (err: any) => {
         console.error(err);
+        showMessage({
+          message: 'Error',
+          description: 'Network Error',
+          type: 'danger',
+          duration: 2000,
+        });
       },
     },
   });
@@ -61,9 +74,21 @@ export default function AdminUser() {
         }
         queryClient.invalidateQueries({ queryKey: ['admin'] });
         setViewMode(true);
+        showMessage({
+          message: 'Success',
+          description: 'User updated successfully',
+          type: 'success',
+          duration: 2000,
+        });
       },
       onError: (err: any) => {
         console.error(err);
+        showMessage({
+          message: 'Error',
+          description: 'Network Error',
+          type: 'danger',
+          duration: 2000,
+        });
       },
     },
   });
@@ -82,12 +107,24 @@ export default function AdminUser() {
     values: user?.data || {},
   });
 
-  const submit = (data: any) => {
-    console.log(data);
+  const onSubmit = (data: any) => {
     if (user_id === 'new') {
       saveUser.mutate(data);
     } else {
       updateUser.mutate(data);
+    }
+  };
+
+  const onError = (err: any) => {
+    const firstError = Object.values(err)[0] as any;
+
+    if (firstError?.message) {
+      showMessage({
+        message: 'Error',
+        description: `Error: ${firstError.message}`,
+        type: 'danger',
+        duration: 2000,
+      });
     }
   };
 
@@ -98,11 +135,12 @@ export default function AdminUser() {
           <Controller
             control={control}
             name={'username'}
+            rules={{ required: 'Username is required' }}
             render={({ field: { onChange, value, onBlur } }) => (
               <TextInput
                 style={styles.inputs}
                 labelStyle={{ color: '#000' }}
-                isRequired={false}
+                isRequired={true}
                 showClear={true}
                 label={'Username'}
                 value={value}
@@ -141,7 +179,7 @@ export default function AdminUser() {
               <TextInput
                 style={styles.inputs}
                 labelStyle={{ color: '#000' }}
-                isRequired={false}
+                isRequired={true}
                 showClear={true}
                 label={'Age'}
                 value={value}
@@ -176,11 +214,18 @@ export default function AdminUser() {
           <Controller
             control={control}
             name={'email'}
+            rules={{
+              required: 'Email is required',
+              pattern: {
+                value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                message: 'Invalid email address',
+              },
+            }}
             render={({ field: { onChange, value, onBlur } }) => (
               <TextInput
                 style={styles.inputs}
                 labelStyle={{ color: '#000' }}
-                isRequired={false}
+                isRequired={true}
                 showClear={true}
                 label={'Email'}
                 value={value}
@@ -244,7 +289,7 @@ export default function AdminUser() {
       </View>
       {!viewMode && (
         <View style={styles.buttonWrapper}>
-          <Pressable style={styles.button} onPress={handleSubmit(submit)}>
+          <Pressable style={styles.button} onPress={handleSubmit(onSubmit, onError)}>
             <Text style={styles.buttonText}>{'Save'}</Text>
           </Pressable>
         </View>

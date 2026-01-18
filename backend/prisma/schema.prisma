@@ -23,6 +23,7 @@ model User {
   deleted            Boolean?   @default(false)
   deleted_date       DateTime?
   likes              Likes[]
+  cards              Cards[]
 }
 
 model Bookings {
@@ -141,4 +142,26 @@ model Likes {
   deleted_date DateTime?
 
   @@unique([car_id, user_id])
+}
+
+model Cards {
+  id               Int     @id @default(autoincrement())
+  card_holder_name String
+  cvv              String
+  card_number      String
+  expiry_month     Int
+  expiry_year      Int
+  last_four_digits String
+  is_default       Boolean @default(false)
+  billing_address  String?
+  billing_city     String?
+  billing_zip      String?
+  billing_country  String?
+
+  deleted      Boolean   @default(false)
+  deleted_date DateTime?
+  user_id      Int?
+  user         User?     @relation(fields: [user_id], references: [id])
+
+  @@index([user_id])
 }

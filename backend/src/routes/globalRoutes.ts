@@ -27,15 +27,30 @@ export default async function globalRoutes(fastify: FastifyInstance) {
         },
       });
 
+      const hashedPasswd = await bcrypt.hash(req.body?.password, 12);
+
       if (user) {
         if (user.deleted === false) {
           return res.status(400).send({ status: 'error', message: 'User already exists' });
         } else {
           // reactivate user
+          const reactivatedUser = await prismaClient.user.update({
+            where: {
+              id: Number(user.id),
+            },
+            data: {
+              deleted: false,
+              deleted_date: null,
+              password: hashedPasswd,
+              username: req.body?.username,
+            },
+          });
+          if (reactivatedUser) {
+            return res.send({ status: 'ok' });
+          }
+          return res.status(500).send({ status: 'error', message: 'Internal Error' });
         }
       }
-
-      const hashedPasswd = await bcrypt.hash(req.body?.password, 12);
 
       const newUser = await prismaClient.user.create({
         data: {

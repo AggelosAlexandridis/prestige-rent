@@ -1,13 +1,15 @@
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master"'
+
 stages:
   - backend
   - frontend
 
-default:
-  tags:
-    - deploy
-
 backend:
   stage: backend
+  tags:
+    - deploy
   only:
     - master
   script:
@@ -43,6 +45,8 @@ backend:
 
 frontend:
   stage: frontend
+  tags:
+    - deploy
   only:
     - master
   script:

@@ -19,6 +19,8 @@ import Settings from '../screens/Settings';
 import AdminCar from '../screens/admin/Car';
 import AdminUser from '../screens/admin/User';
 import FlashMessage from 'react-native-flash-message';
+import Profile from '../screens/Profile';
+import ResetPassword from '../screens/ResetPassword';
 
 type JwtPayload = {
   exp: number;
@@ -166,6 +168,12 @@ export default function Router() {
           </Route>
           <Route element={<AppLayout hideFilters={true} />}>
             <Route path="/settings" element={<Settings />} />
+            <Route element={<NavbarLayout queries={[['account']]} showViewMode={true} />}>
+              <Route path="/settings/profile" element={<Profile />} />
+            </Route>
+            <Route element={<NavbarLayout queries={[['account']]} />}>
+              <Route path="/settings/password-reset" element={<ResetPassword />} />
+            </Route>
 
             {/* ===== Admin ===== */}
             <Route element={<RoleGuard allowedRoles={['admin']} />}>
