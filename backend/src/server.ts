@@ -16,6 +16,7 @@ import { prismaClient } from './utils/db';
 import fs from 'fs/promises';
 import './cron/cleanupBookings';
 import adminUsers from './routes/admin/adminUsers';
+import placesRoutes from './routes/places';
 
 async function startServer() {
   const fastify = Fastify({ logger: true });
@@ -71,6 +72,7 @@ async function startServer() {
   await fastify.register(globalRoutes, { prefix: '/api' });
   await fastify.register(account, { prefix: '/api/account' });
   await fastify.register(uploadRoutes, { prefix: '/api/upload' });
+  await fastify.register(placesRoutes, { prefix: '/api/places' });
 
   // Client Routes
   await fastify.register(cars, { prefix: '/api/cars' });

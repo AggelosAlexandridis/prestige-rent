@@ -21,6 +21,7 @@ import AdminUser from '../screens/admin/User';
 import FlashMessage from 'react-native-flash-message';
 import Profile from '../screens/Profile';
 import ResetPassword from '../screens/ResetPassword';
+import Booking from '../screens/Booking';
 
 type JwtPayload = {
   exp: number;
@@ -159,6 +160,9 @@ export default function Router() {
             <Route path="/" element={<Cars />} />
             <Route path="/cars" element={<Cars />} />
             <Route path="/bookings" element={<Bookings />} />
+            <Route element={<NavbarLayout queries={[['bookings']]} />}>
+              <Route path="/bookings/:booking_id" element={<Booking />} />
+            </Route>
             <Route path="/liked" element={<Liked />} />
 
             {/* Car details with navbar */}

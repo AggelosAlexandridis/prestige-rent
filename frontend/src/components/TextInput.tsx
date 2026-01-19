@@ -68,7 +68,7 @@ export default function CustomTextInput(props: Props) {
     <View style={[styles.container, props.style]}>
       {props?.icon ? <View>{props.icon}</View> : null}
 
-      <View style={{ flex: 1, justifyContent: 'relative' }}>
+      <View style={{ flex: 1, justifyContent: 'center' }}>
         <Text style={[styles.label, isFloating ? styles.labelFloating : {}, props?.labelStyle]}>
           {props.label}
           {props?.isRequired ? ' *' : ''}

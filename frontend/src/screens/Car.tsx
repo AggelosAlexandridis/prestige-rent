@@ -1,10 +1,8 @@
 import { Image, Pressable, Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { queryClient, useAppMutation, useAppQuery } from '../utils/Api';
+import { useAppQuery } from '../utils/Api';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useState } from 'react';
 import Config from '../utils/Config';
-import DateRangePicker from '../components/DatePicker.web';
 
 interface Props {
   title?: string;
@@ -20,36 +18,12 @@ function TextField(props: Props) {
   );
 }
 
-function getHoursDifference(range?: [Date, Date]): number {
-  if (!range || !range[0] || !range[1]) return 0;
-
-  const diffMs = range[1].getTime() - range[0].getTime();
-  return diffMs / (1000 * 60 * 60);
-}
-
 export default function Car() {
   const { car_id } = useParams();
   const navigate = useNavigate();
 
-  const [range, setRange] = useState<[Date, Date]>();
-
   const car = useAppQuery({
     path: `cars/${car_id}`,
-  });
-
-  const bookingMut = useAppMutation({
-    path: '/bookings',
-    params: { car_id: car_id },
-    mutationOptions: {
-      onSuccess: (result: any) => {
-        console.log(result);
-        queryClient.invalidateQueries({ queryKey: ['cars'] });
-        navigate('/bookings');
-      },
-      onError: (err: any) => {
-        console.log('MUT ERR', err);
-      },
-    },
   });
 
   // TODO maybe on the image viewer receive many image uris from the backend in an array and on hover enable left and right arrows
@@ -63,38 +37,28 @@ export default function Car() {
           <View style={styles.col}>
             <TextField title={'Brand: '} value={car?.data?.brand} />
             <TextField title={'Year: '} value={car?.data?.year} />
+            <TextField title={'Transmission: '} value={car?.data?.transmission} />
+            <TextField title={'Seats: '} value={car?.data?.seats} />
+            <TextField title={'Millage: '} value={car?.data?.millage} />
           </View>
           <View style={styles.col}>
             <TextField title={'Model: '} value={car?.data?.model} />
-            <TextField title={'Horsepower: '} value={car?.data?.hp} />
+            <TextField title={'Horsepower: '} value={car?.data?.horsepower} />
+            <TextField title={'Aspiration: '} value={car?.data?.aspiration} />
+            <TextField title={'Color: '} value={car?.data?.color} />
+            <TextField title={'License Plate: '} value={car?.data?.license_plate} />
           </View>
-        </View>
-        <View style={styles.dateRange}>
-          <Text style={styles.dateRangeText}>{'Book from...'}</Text>
-          <DateRangePicker
-            value={{ startDate: new Date() }}
-            onChange={({ startDate, endDate }) => {
-              setRange([startDate, endDate]);
-            }}
-          />
         </View>
 
         <Pressable
           style={[
             styles.bookButton,
-            range?.length !== 2 && { backgroundColor: Config.DISABLE_COLOR },
+            !car?.data?.available && { backgroundColor: Config.DISABLE_COLOR },
           ]}
-          onPress={() => {
-            bookingMut.mutate({
-              from_date: range?.[0],
-              to_date: range?.[1],
-              price: (getHoursDifference(range) * Number(car?.data?.hourly_price)).toFixed(2),
-            });
-          }}
-          disabled={range?.length !== 2}
+          onPress={() => navigate('/bookings/new', { state: { car_id } })}
         >
           <Text selectable={false} style={styles.bookButtonText}>
-            {`Book now ${range?.length !== 2 ? '' : `for ${(getHoursDifference(range) * Number(car?.data?.hourly_price)).toFixed(2)}€`}`}
+            {`Book now for ${car?.data?.hourly_price}€/hour`}
           </Text>
         </Pressable>
       </View>
@@ -109,8 +73,7 @@ const styles = EStyleSheet.create({
     padding: 20,
   },
   innerContainer: {
-    minWidth: 450,
-    maxWidth: 600,
+    width: 550,
     height: 700,
     borderWidth: 1,
     borderColor: '#c8c8c8',
@@ -125,14 +88,20 @@ const styles = EStyleSheet.create({
     fontWeight: 'bold',
     alignSelf: 'center',
   },
-  carImage: { height: 250, width: '100%', resizeMode: 'contain', marginVertical: 40 },
+  carImage: {
+    height: 250,
+    width: '100%',
+    resizeMode: 'contain',
+    marginVertical: 40,
+  },
   bookButton: {
     backgroundColor: Config.PRIMARY_COLOR,
-    width: 220,
+    width: 250,
     height: 45,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 16,
+    marginVertical: 20,
   },
   bookButtonText: {
     color: '#FFFFFF',
