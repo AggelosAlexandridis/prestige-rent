@@ -9,30 +9,35 @@ datasource db {
 }
 
 model User {
-  id                 Int        @id @default(autoincrement())
-  username           String?    @unique
+  id                 Int            @id @default(autoincrement())
+  username           String?        @unique
   password           String
-  email              String?    @unique
-  role               String     @default("client")
+  email              String?        @unique
+  role               String         @default("client")
   first_name         String?
   last_name          String?
   age                Int?
-  driving_license_id String?    @unique
+  driving_license_id String?        @unique
   bookings           Bookings[]
   path               String?
-  deleted            Boolean?   @default(false)
+  deleted            Boolean?       @default(false)
   deleted_date       DateTime?
   likes              Likes[]
   cards              Cards[]
+  transactions       Transactions[]
 }
 
 model Bookings {
-  id            Int       @id @default(autoincrement())
-  user_id       Int?
-  car_id        Int?
-  from_date     DateTime?
-  to_date       DateTime?
-  booking_price Float?
+  id               Int           @id @default(autoincrement())
+  user_id          Int?
+  car_id           Int?
+  from_date        DateTime?
+  to_date          DateTime?
+  pickup_location  Json?
+  dropoff_location Json?
+  booking_price    Float?
+  transaction_id   Int?
+  transaction      Transactions? @relation(fields: [transaction_id], references: [id])
 
   user User? @relation(fields: [user_id], references: [id])
   car  Car?  @relation(fields: [car_id], references: [id], onDelete: Cascade)
@@ -158,10 +163,26 @@ model Cards {
   billing_zip      String?
   billing_country  String?
 
-  deleted      Boolean   @default(false)
+  deleted      Boolean        @default(false)
   deleted_date DateTime?
   user_id      Int?
-  user         User?     @relation(fields: [user_id], references: [id])
+  user         User?          @relation(fields: [user_id], references: [id])
+  transactions Transactions[]
+
+  @@index([user_id])
+}
+
+model Transactions {
+  id           Int        @id @default(autoincrement())
+  date         DateTime?  @default(now())
+  card_id      Int?
+  card         Cards?     @relation(fields: [card_id], references: [id])
+  price        Float?
+  deleted      Boolean    @default(false)
+  deleted_date DateTime?
+  user_id      Int?
+  user         User?      @relation(fields: [user_id], references: [id])
+  bookings     Bookings[]
 
   @@index([user_id])
 }

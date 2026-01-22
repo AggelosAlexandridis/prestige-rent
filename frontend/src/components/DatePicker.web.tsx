@@ -57,6 +57,7 @@ export default function DateRangeBoxes({
           value={startDate}
           options={{
             ...baseOptions,
+            minDate: new Date(startDate),
             maxDate: endDate ?? undefined,
           }}
           placeholder={placeholderStart}

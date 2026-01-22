@@ -40,6 +40,10 @@ export default function Login() {
     },
   });
 
+  const onSubmit = (data: any) => {
+    loginMut.mutate(data);
+  };
+
   const onError = (err: any) => {
     const firstError = Object.values(err)[0] as any;
 
@@ -100,7 +104,7 @@ export default function Login() {
             />
           </View>
           <View style={styles.buttonWrapper}>
-            <Button text={'Submit'} onPress={handleSubmit(loginMut.mutate, onError)} />
+            <Button text={'Submit'} onPress={handleSubmit(onSubmit, onError)} />
             <Text style={styles.footerText} onPress={() => navigate('/register')}>
               {"Don't have an account? Sign up."}
             </Text>

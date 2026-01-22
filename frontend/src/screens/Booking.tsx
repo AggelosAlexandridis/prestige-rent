@@ -3,9 +3,11 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { queryClient, useAppMutation, useAppQuery } from '../utils/Api';
 import Config from '../utils/Config';
-import { useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import DateRangePicker from '../components/DatePicker.web';
 import LocationAutocompleteField from '../components/LocationAutocompleteField';
+import { showMessage } from 'react-native-flash-message';
+import { useEffect } from 'react';
 
 function getHoursDifference(range?: [Date, Date]): number {
   if (!range || !range[0] || !range[1]) return 0;
@@ -14,18 +16,51 @@ function getHoursDifference(range?: [Date, Date]): number {
   return diffMs / (1000 * 60 * 60);
 }
 
+type FormData = {
+  range: [Date, Date];
+  pickupLocation: string;
+  dropoffLocation: string;
+};
+
 export default function Booking() {
   const { booking_id } = useParams();
   const location = useLocation();
   const car_id = location.state?.car_id;
   const navigate = useNavigate();
 
-  const [range, setRange] = useState<[Date, Date]>();
-  const [pickupLocation, setPickupLocation] = useState('');
-  const [dropoffLocation, setDropoffLocation] = useState('');
+  const { control, handleSubmit, watch, reset } = useForm<FormData>({
+    defaultValues: {
+      range: [new Date(), null],
+      pickupLocation: '',
+      dropoffLocation: '',
+    },
+  });
+
+  const booking = useAppQuery({
+    path: `bookings/${booking_id}`,
+    queryOptions: {
+      enabled: !car_id,
+    },
+  });
+
+  const bookingReady = !booking_id || booking?.data;
+
+  // TODO fix loading from the bookings tab
+  useEffect(() => {
+    if (bookingReady && booking?.data) {
+      reset({
+        range: [new Date(booking.data.from_date), new Date(booking.data.to_date)],
+        pickupLocation: booking.data.pickup_location?.formattedAddress || '',
+        dropoffLocation: booking.data.dropoff_location?.formattedAddress || '',
+      });
+    }
+  }, [bookingReady, booking?.data, reset]);
 
   const car = useAppQuery({
     path: `cars/${car_id}`,
+    queryOptions: {
+      enabled: !booking_id,
+    },
   });
 
   const bookingMut = useAppMutation({
@@ -35,73 +70,95 @@ export default function Booking() {
       onSuccess: (result: any) => {
         console.log(result);
         queryClient.invalidateQueries({ queryKey: ['cars'] });
+        queryClient.invalidateQueries({ queryKey: ['bookings'] });
         navigate('/bookings');
       },
       onError: (err: any) => {
-        console.log('MUT ERR', err);
+        showMessage({
+          message: 'Error',
+          description: 'Network Error',
+          type: 'danger',
+          duration: 2000,
+        });
       },
     },
   });
 
-  const isFormValid = range?.length === 2 && pickupLocation && dropoffLocation;
+  const onSubmit = (data: FormData) => {
+    bookingMut.mutate({
+      from_date: data.range[0],
+      to_date: data.range[1],
+      pickup_location: data.pickupLocation,
+      dropoff_location: data.dropoffLocation,
+      price: (getHoursDifference(data.range) * Number(car?.data?.hourly_price)).toFixed(2),
+    });
+  };
+
+  const watchedRange = watch('range');
+  const watchedPickup = watch('pickupLocation');
+  const watchedDropoff = watch('dropoffLocation');
+
+  const isFormValid = watchedRange?.length === 2 && watchedPickup && watchedDropoff;
 
   return (
     <View style={styles.container}>
       <View style={styles.innerContainer}>
-        <Text
-          style={styles.title}
-        >{`${car?.data?.brand} ${car?.data?.model} - ${car?.data?.year}`}</Text>
+        <Text style={styles.title}>
+          {`${car?.data?.brand} ${car?.data?.model} - ${car?.data?.year}`}
+        </Text>
         <Image source={{ uri: car?.data?.path }} style={styles.carImage} />
 
         <View style={styles.infoGrid}>
-          <View style={styles.dateRange}>
-            <Text style={styles.dateRangeText}>{'Book from...'}</Text>
-            <DateRangePicker
-              value={{ startDate: new Date() }}
-              onChange={({ startDate, endDate }) => {
-                setRange([startDate, endDate]);
-              }}
-            />
-          </View>
-
-          <LocationAutocompleteField
-            value={pickupLocation}
-            onChange={setPickupLocation}
-            label="Pickup Location"
-            placeholder="Enter pickup address"
-            style={styles.locationInput}
-            onPlaceSelect={details => {
-              console.log('Pickup location details:', details);
-            }}
+          <Controller
+            control={control}
+            name="range"
+            render={({ field: { value, onChange } }) => (
+              <View style={styles.dateRange}>
+                <Text style={styles.dateRangeText}>Book from...</Text>
+                <DateRangePicker
+                  value={{ startDate: value[0], endDate: value[1] }}
+                  onChange={({ startDate, endDate }) => onChange([startDate, endDate])}
+                />
+              </View>
+            )}
           />
 
-          <LocationAutocompleteField
-            value={dropoffLocation}
-            onChange={setDropoffLocation}
-            label="Drop-off Location"
-            placeholder="Enter drop-off address"
-            style={styles.locationInput}
-            onPlaceSelect={details => {
-              console.log('Drop-off location details:', details);
-            }}
+          <Controller
+            control={control}
+            name="pickupLocation"
+            render={({ field: { value, onChange } }) => (
+              <LocationAutocompleteField
+                value={value}
+                onChange={onChange}
+                label="Pickup Location"
+                placeholder="Enter pickup address"
+                style={styles.locationInput}
+              />
+            )}
+          />
+
+          <Controller
+            control={control}
+            name="dropoffLocation"
+            render={({ field: { value, onChange } }) => (
+              <LocationAutocompleteField
+                value={value}
+                onChange={onChange}
+                label="Drop-off Location"
+                placeholder="Enter drop-off address"
+                style={styles.locationInput}
+              />
+            )}
           />
         </View>
 
         <Pressable
           style={[styles.bookButton, !isFormValid && { backgroundColor: Config.DISABLE_COLOR }]}
-          onPress={() => {
-            bookingMut.mutate({
-              from_date: range?.[0],
-              to_date: range?.[1],
-              pickup_location: pickupLocation,
-              dropoff_location: dropoffLocation,
-              price: (getHoursDifference(range) * Number(car?.data?.hourly_price)).toFixed(2),
-            });
-          }}
+          onPress={handleSubmit(onSubmit)}
           disabled={!isFormValid}
         >
           <Text selectable={false} style={styles.bookButtonText}>
-            {`Book now ${!isFormValid ? '' : `for ${(getHoursDifference(range) * Number(car?.data?.hourly_price)).toFixed(2)}€`}`}
+            {`Book now ${!isFormValid ? '' : `for ${(getHoursDifference(watchedRange) * Number(car?.data?.hourly_price)).toFixed(2)}€`}`}
           </Text>
         </Pressable>
       </View>

@@ -20,7 +20,7 @@ export default async function placesRoutes(fastify: FastifyInstance) {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'X-Goog-Api-Key': process.env.GOOGLE_API_KEY,
+            'X-Goog-Api-Key': process.env.GOOGLE_API_KEY!,
           },
           body: JSON.stringify({
             input: input,
@@ -36,26 +36,49 @@ export default async function placesRoutes(fastify: FastifyInstance) {
     }
   );
 
-  //TODO na dw documentation gia to pws douleuei to endpoint ths google
   fastify.post<{ Body: { place: string } }>(
     '/details',
     async (req: FastifyRequest<{ Body: { place: string } }>, res: FastifyReply) => {
       const { place } = req.body;
-      if (!place) return res.status(400).send({ status: 'error', message: 'place is required' });
 
-      const body = { place, readMask: 'name,formattedAddress,location' };
+      if (!place) {
+        return res.status(400).send({
+          status: 'error',
+          message: 'place is required',
+        });
+      }
 
-      const response = await fetch(
-        `https://places.googleapis.com/v1/places:lookup?key=${process.env.GOOGLE_API_KEY}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
+      try {
+        const placeResource = place.startsWith('places/') ? place : `places/${place}`;
+        const response = await fetch(`https://places.googleapis.com/v1/${placeResource}`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Goog-Api-Key': process.env.GOOGLE_API_KEY!,
+            'X-Goog-FieldMask': 'id,displayName,formattedAddress,location',
+          },
+        });
+
+        const text = await response.text();
+
+        if (!response.ok) {
+          console.error('Google error:', text);
+          return res.status(500).send({
+            status: 'error',
+            message: 'Google Places API error',
+            raw: text,
+          });
         }
-      );
 
-      const data = await response.json();
-      return res.send({ status: 'ok', data });
+        const data = JSON.parse(text);
+        return res.send({ status: 'ok', data });
+      } catch (err) {
+        console.error('Place details fetch failed:', err);
+        return res.status(500).send({
+          status: 'error',
+          message: 'Failed to fetch place details',
+        });
+      }
     }
   );
 }

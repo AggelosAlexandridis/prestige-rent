@@ -33,7 +33,6 @@ export default async function globalRoutes(fastify: FastifyInstance) {
         if (user.deleted === false) {
           return res.status(400).send({ status: 'error', message: 'User already exists' });
         } else {
-          // reactivate user
           const reactivatedUser = await prismaClient.user.update({
             where: {
               id: Number(user.id),
@@ -90,6 +89,8 @@ export default async function globalRoutes(fastify: FastifyInstance) {
           OR: [{ email: req.body?.emailOrUsername }, { username: req.body?.emailOrUsername }],
         },
       });
+
+      console.log('DASDA', req.body?.emailOrUsername, user);
 
       if (!user) {
         return res.status(404).send({ status: 'error', message: 'User Not Found' });

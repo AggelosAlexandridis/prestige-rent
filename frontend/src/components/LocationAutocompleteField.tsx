@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleProp, Text, TextInput, View, ViewStyle } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useAppMutation, useAppQuery } from '../utils/Api';
+import { showMessage } from 'react-native-flash-message';
 
 interface Prediction {
   placePrediction?: {
@@ -15,12 +16,11 @@ interface Prediction {
 }
 
 interface Props {
-  value: string;
-  onChange: (value: string) => void;
+  value: any;
+  onChange: (value: any) => void;
   placeholder?: string;
   label?: string;
   style?: StyleProp<ViewStyle>;
-  onPlaceSelect?: (placeDetails: any) => void;
 }
 
 export default function LocationAutocompleteField({
@@ -29,17 +29,14 @@ export default function LocationAutocompleteField({
   placeholder = 'Enter location',
   label,
   style,
-  onPlaceSelect,
 }: Props) {
   const [predictions, setPredictions] = useState<Prediction[]>([]);
   const [showPredictions, setShowPredictions] = useState(false);
   const [searchInput, setSearchInput] = useState('');
-  const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null);
 
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const containerRef = useRef<View>(null);
 
-  // Autocomplete query (GET)
   const { data: autocompleteData } = useAppQuery({
     path: 'places/autocomplete',
     params: { input: searchInput },
@@ -48,16 +45,19 @@ export default function LocationAutocompleteField({
     },
   });
 
-  // Place details mutation (POST)
   const placeDetailsMut = useAppMutation({
     path: 'places/details',
     mutationOptions: {
       onSuccess: (data: any) => {
-        if (onPlaceSelect) {
-          onPlaceSelect(data?.data?.result ?? data?.data); // adapt to your backend response
-        }
+        onChange(data?.data || {});
       },
       onError: (err: any) => {
+        showMessage({
+          message: 'Error',
+          description: 'Network Error',
+          type: 'danger',
+          duration: 2000,
+        });
         console.error('Error fetching place details:', err);
       },
     },
@@ -114,7 +114,6 @@ export default function LocationAutocompleteField({
     setPredictions([]);
 
     if (placeId) {
-      // Trigger POST mutation
       placeDetailsMut.mutate({ place: `places/${placeId}` });
     }
   };
@@ -134,7 +133,7 @@ export default function LocationAutocompleteField({
 
       <TextInput
         style={styles.input}
-        value={value}
+        value={value?.formattedAddress}
         onChangeText={handleInputChange}
         placeholder={placeholder}
         onFocus={() => {
@@ -154,6 +153,7 @@ export default function LocationAutocompleteField({
               <Pressable
                 key={key}
                 onPress={() => handleSelectPlace(prediction)}
+                //@ts-ignore
                 style={({ hovered }) => ({
                   padding: 10,
                   backgroundColor: hovered ? 'rgba(0,0,0,0.05)' : 'transparent',
