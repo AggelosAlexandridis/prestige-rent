@@ -18,7 +18,7 @@ backend:
       
       cd /home/deploy/prestige-rent
       git fetch origin master
-      git reset --hard origin master
+      git reset --hard
       git clean -fd
 
       export NVM_DIR="$HOME/.nvm"
@@ -55,7 +55,7 @@ frontend:
       
       cd /home/deploy/prestige-rent
       git fetch origin master
-      git reset --hard origin master
+      git reset --hard
       git clean -fd
       
       export NVM_DIR="$HOME/.nvm"

@@ -18,7 +18,12 @@ export default defineConfig({
     esbuildOptions: {
       loader: {
         '.js': 'jsx',
+        '.ts': 'ts',
+        '.tsx': 'tsx',
       },
     },
+  },
+  ssr: {
+    noExternal: ['react-native-flash-message'],
   },
 });
