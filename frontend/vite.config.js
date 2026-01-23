@@ -1,34 +1,57 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import path from 'path';
+import ReactNativeWeb from 'vite-plugin-react-native-web';
+import svgr from 'vite-plugin-svgr';
 
-export default defineConfig({
-  define: {
-    global: 'window',
-  },
+export default defineConfig(({ mode }) => {
+  const DEV = mode !== 'production';
 
-  plugins: [react()],
+  return {
+    plugins: [
+      svgr(),
+      ReactNativeWeb(),
+      react({
+        babel: {
+          presets: ['module:@react-native/babel-preset'],
+          plugins: ['@babel/plugin-proposal-export-namespace-from'],
+        },
+        include: [
+          /src/,
+          /node_modules\/react-native/,
+          /node_modules\/@react-native/,
+          /node_modules\/react-native-flash-message/,
+        ],
+      }),
+    ],
 
-  resolve: {
-    alias: {
-      'react-native$': 'react-native-web',
-      '@': path.resolve(__dirname, './src'),
+    define: {
+      __DEV__: DEV,
+      global: 'globalThis',
     },
-  },
 
-  optimizeDeps: {
-    include: ['react-native-web'],
-  },
-
-  build: {
-    commonjsOptions: {
-      include: [/node_modules/, /react-native-flash-message/],
-      transformMixedEsModules: true,
+    resolve: {
+      mainFields: ['browser', 'module', 'main'],
+      alias: {
+        'react-native$': 'react-native-web',
+        'react-native-linear-gradient$': 'react-native-web-linear-gradient',
+        'victory-native': 'victory',
+        'react-native-config': 'react-web-config',
+        stream: 'stream-browserify',
+        fs: 'browserify-fs',
+        path: 'path-browserify',
+      },
+      extensions: ['.web.tsx', '.tsx', '.web.ts', '.ts', '.js'],
     },
-  },
 
-  esbuild: {
-    jsx: 'automatic',
-    loader: 'jsx',
-  },
+    optimizeDeps: {
+      exclude: ['react-native-flash-message'],
+    },
+
+    build: {
+      commonjsOptions: {
+        transformMixedEsModules: true,
+        include: [/react-native-flash-message/, /node_modules/],
+      },
+    },
+  };
 });
