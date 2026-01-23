@@ -9,9 +9,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       svgr(),
-
       ReactNativeWeb(),
-
       react({
         babel: {
           presets: ['module:@react-native/babel-preset'],
@@ -22,6 +20,9 @@ export default defineConfig(({ mode }) => {
           /node_modules\/react-native/,
           /node_modules\/@react-native/,
           /node_modules\/react-native-flash-message/,
+          /node_modules\/react-native-gesture-handler/,
+          /node_modules\/react-native-svg/,
+          /node_modules\/@react-native-async-storage/,
         ],
       }),
     ],
@@ -45,7 +46,12 @@ export default defineConfig(({ mode }) => {
     },
 
     optimizeDeps: {
-      exclude: ['react-native-flash-message'],
+      include: [
+        'react-native-flash-message',
+        'react-native-gesture-handler',
+        'react-native-svg',
+        '@react-native-async-storage/async-storage',
+      ],
     },
 
     build: {
