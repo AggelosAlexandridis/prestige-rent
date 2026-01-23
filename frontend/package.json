@@ -61,6 +61,7 @@
     "react-native-svg-transformer": "^1.5.2",
     "vite": "^7.1.7",
     "vite-plugin-react-native-web": "^2.6.0",
+    "vite-plugin-require": "^1.2.14",
     "vite-plugin-svgr": "^4.5.0"
   }
 }

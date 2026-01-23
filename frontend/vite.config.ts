@@ -9,7 +9,9 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       svgr(),
+
       ReactNativeWeb(),
+
       react({
         babel: {
           presets: ['module:@react-native/babel-preset'],
@@ -30,7 +32,6 @@ export default defineConfig(({ mode }) => {
     },
 
     resolve: {
-      mainFields: ['browser', 'module', 'main'],
       alias: {
         'react-native$': 'react-native-web',
         'react-native-linear-gradient$': 'react-native-web-linear-gradient',
