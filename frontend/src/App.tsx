@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { asyncStoragePersister, queryClient } from './utils/Api';
+import { Toaster } from 'react-hot-toast';
 
 export default function App() {
   EStyleSheet.build({});
@@ -17,6 +18,7 @@ export default function App() {
     >
       <View style={styles.container}>
         <Router />
+        <Toaster position="top-center" />
       </View>
     </PersistQueryClientProvider>
   );

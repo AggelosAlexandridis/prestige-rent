@@ -5,8 +5,8 @@ import WidthWrapper from '../components/WidthWrapper';
 import Button from '../components/CustomButton';
 import Api, { useAppMutation } from '../utils/Api';
 import { useNavigate } from 'react-router-dom';
-import { showMessage } from 'react-native-flash-message';
 import CustomCheckbox from '../components/CustomCheckbox';
+import { toast } from 'react-hot-toast';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -22,12 +22,7 @@ export default function Login() {
         navigate('/');
       },
       onError: (error: any) => {
-        showMessage({
-          message: 'Error',
-          description: 'Network Error',
-          type: 'danger',
-          duration: 2000,
-        });
+        toast.error('Network Error');
       },
     },
   });
@@ -48,12 +43,7 @@ export default function Login() {
     const firstError = Object.values(err)[0] as any;
 
     if (firstError?.message) {
-      showMessage({
-        message: 'Error',
-        description: `Login failed: ${firstError.message}`,
-        type: 'danger',
-        duration: 2000,
-      });
+      toast.error(`Login failed: ${firstError.message}`);
     }
   };
 

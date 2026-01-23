@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleProp, Text, TextInput, View, ViewStyle } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useAppMutation, useAppQuery } from '../utils/Api';
-import { showMessage } from 'react-native-flash-message';
+import { toast } from 'react-hot-toast';
 
 interface Prediction {
   placePrediction?: {
@@ -52,12 +52,7 @@ export default function LocationAutocompleteField({
         onChange(data?.data || {});
       },
       onError: (err: any) => {
-        showMessage({
-          message: 'Error',
-          description: 'Network Error',
-          type: 'danger',
-          duration: 2000,
-        });
+        toast.error('Network Error');
         console.error('Error fetching place details:', err);
       },
     },

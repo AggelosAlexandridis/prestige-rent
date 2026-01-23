@@ -6,9 +6,9 @@ import { queryClient, useAppMutation } from '../utils/Api';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Config from '../utils/Config';
-import { showMessage } from 'react-native-flash-message';
 import DeleteIcon from '../assets/trash.svg';
 import DeleteConfirmationPopup from './popups/DeleteConfirmationPopup';
+import { toast } from 'react-hot-toast';
 
 interface CarProps {
   item: any;
@@ -50,15 +50,11 @@ export default function CarCard(props: CarProps) {
       },
       onError: (error: any) => {
         console.log(error?.response?.data, error.status === 'rate_limit_error');
-        showMessage({
-          message: 'Error',
-          description:
-            error?.response?.data?.status === 'rate_limit_error'
-              ? error?.response?.data?.message
-              : 'Network Error',
-          type: 'danger',
-          duration: 2000,
-        });
+        toast.error(
+          error?.response?.data?.status === 'rate_limit_error'
+            ? error?.response?.data?.message
+            : 'Network Error'
+        );
       },
     },
   });
@@ -73,15 +69,11 @@ export default function CarCard(props: CarProps) {
         queryClient.invalidateQueries({ queryKey: ['likes'] });
       },
       onError: (error: any) => {
-        showMessage({
-          message: 'Error',
-          description:
-            error?.response?.data?.status === 'rate_limit_error'
-              ? error?.response?.data?.message
-              : 'Network Error',
-          type: 'danger',
-          duration: 2000,
-        });
+        toast.error(
+          error?.response?.data?.status === 'rate_limit_error'
+            ? error?.response?.data?.message
+            : 'Network Error'
+        );
       },
     },
   });
@@ -93,20 +85,10 @@ export default function CarCard(props: CarProps) {
       enabled: props?.fromAdmin,
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ['cars'] });
-        showMessage({
-          message: 'Success',
-          description: 'Deleted Successfully',
-          type: 'success',
-          duration: 2000,
-        });
+        toast.success('Deleted Successfully');
       },
       onError: (error: any) => {
-        showMessage({
-          message: 'Error',
-          description: 'Network Error',
-          type: 'danger',
-          duration: 2000,
-        });
+        toast.error('Network Error');
       },
     },
   });

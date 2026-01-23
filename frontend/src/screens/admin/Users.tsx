@@ -6,10 +6,10 @@ import AccountImage from '../../assets/account.svg';
 import AddIcon from '../../assets/plus.svg';
 import DeleteIcon from '../../assets/trash.svg';
 import { useNavigate } from 'react-router-dom';
-import { showMessage } from 'react-native-flash-message';
 import useAccount from '../../hooks/Account';
 import DeleteConfirmationPopup from '../../components/popups/DeleteConfirmationPopup';
 import { useState } from 'react';
+import { toast } from 'react-hot-toast';
 
 function LabeledText({ label, text }: { label: string; text: string }) {
   return (
@@ -55,20 +55,10 @@ function UserItem({ item, index }: { item: any; index: number }) {
       enabled: canDelete,
       onSuccess: result => {
         queryClient.invalidateQueries({ queryKey: ['admin', 'users'] });
-        showMessage({
-          message: 'Success',
-          description: 'User deleted successfully',
-          type: 'success',
-          duration: 2000,
-        });
+        toast.success('User deleted successfully');
       },
       onError: error => {
-        showMessage({
-          message: 'Error',
-          description: 'Network Error',
-          type: 'danger',
-          duration: 2000,
-        });
+        toast.error('Network Error');
       },
     },
   });

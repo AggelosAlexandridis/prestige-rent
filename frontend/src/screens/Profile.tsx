@@ -7,7 +7,7 @@ import { Controller, useForm } from 'react-hook-form';
 import TextInput from '../components/TextInput';
 import FileUpload from '../components/FileUpload';
 import Config from '../utils/Config';
-import { showMessage } from 'react-native-flash-message';
+import { toast } from 'react-hot-toast';
 
 type LayoutContext = {
   viewMode: boolean;
@@ -33,21 +33,10 @@ export default function Profile() {
         reset({});
         queryClient.invalidateQueries({ queryKey: ['account'] });
         setViewMode(true);
-        showMessage({
-          message: 'Success',
-          description: 'Account information updated successfully',
-          type: 'success',
-          duration: 2000,
-        });
+        toast.success('Account information updated successfully');
       },
       onError: (err: any) => {
-        console.error(err);
-        showMessage({
-          message: 'Error',
-          description: 'Network Error',
-          type: 'danger',
-          duration: 2000,
-        });
+        toast.error('Network Error');
       },
     },
   });
@@ -73,12 +62,7 @@ export default function Profile() {
     const firstError = Object.values(err)[0] as any;
 
     if (firstError?.message) {
-      showMessage({
-        message: 'Error',
-        description: `Error: ${firstError.message}`,
-        type: 'danger',
-        duration: 2000,
-      });
+      toast.error(`Error: ${firstError.message}`);
     }
   };
 

@@ -1,11 +1,11 @@
 import { queryClient, useAppMutation } from '../utils/Api';
-import { showMessage } from 'react-native-flash-message';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Pressable, Text, View } from 'react-native';
 import TextInput from '../components/TextInput';
 import Config from '../utils/Config';
 import useLogout from '../hooks/Logout';
+import { toast } from 'react-hot-toast';
 
 export default function ResetPassword() {
   const logout = useLogout();
@@ -17,22 +17,12 @@ export default function ResetPassword() {
       onSuccess: (data: any) => {
         reset({});
         queryClient.invalidateQueries({ queryKey: ['account'] });
-        showMessage({
-          message: 'Success',
-          description: 'Password updated successfully',
-          type: 'success',
-          duration: 2000,
-        });
+        toast.success('Password updated successfully');
         logout();
       },
       onError: (err: any) => {
         console.error(err);
-        showMessage({
-          message: 'Error',
-          description: 'Network Error',
-          type: 'danger',
-          duration: 2000,
-        });
+        toast.error('Network Error');
       },
     },
   });
@@ -59,12 +49,7 @@ export default function ResetPassword() {
     const firstError = Object.values(err)[0] as any;
 
     if (firstError?.message) {
-      showMessage({
-        message: 'Error',
-        description: `Error: ${firstError.message}`,
-        type: 'danger',
-        duration: 2000,
-      });
+      toast.error(`Error: ${firstError.message}`);
     }
   };
 

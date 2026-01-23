@@ -16,7 +16,7 @@ import {
 import FileUpload from '../../components/FileUpload';
 import Config from '../../utils/Config';
 import { useEffect } from 'react';
-import { showMessage } from 'react-native-flash-message';
+import { toast } from 'react-hot-toast';
 
 type LayoutContext = {
   viewMode: boolean;
@@ -51,21 +51,11 @@ export default function AdminCar() {
         queryClient.invalidateQueries({ queryKey: ['admin'] });
         console.log(data);
         navigate(`/admin/cars/${data?.data?.id}`);
-        showMessage({
-          message: 'Success',
-          description: 'Car created successfully',
-          type: 'success',
-          duration: 2000,
-        });
+        toast.success('Car created successfully');
       },
       onError: (err: any) => {
         console.error(err);
-        showMessage({
-          message: 'Error',
-          description: 'Network Error',
-          type: 'danger',
-          duration: 2000,
-        });
+        toast.error('Network Error');
       },
     },
   });
@@ -81,21 +71,11 @@ export default function AdminCar() {
         queryClient.invalidateQueries({ queryKey: ['admin', 'cars'] });
         console.log(data);
         setViewMode(true);
-        showMessage({
-          message: 'Success',
-          description: 'Car updated successfully',
-          type: 'success',
-          duration: 2000,
-        });
+        toast.success('Car updated successfully');
       },
       onError: (err: any) => {
         console.error(err);
-        showMessage({
-          message: 'Error',
-          description: 'Network Error',
-          type: 'danger',
-          duration: 2000,
-        });
+        toast.error('Network Error');
       },
     },
   });
@@ -134,12 +114,7 @@ export default function AdminCar() {
     const firstError = Object.values(err)[0] as any;
 
     if (firstError?.message) {
-      showMessage({
-        message: 'Error',
-        description: `Error: ${firstError.message}`,
-        type: 'danger',
-        duration: 2000,
-      });
+      toast.error(`Error: ${firstError.message}`);
     }
   };
 

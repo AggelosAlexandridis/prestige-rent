@@ -5,7 +5,7 @@ import WidthWrapper from '../components/WidthWrapper';
 import Button from '../components/CustomButton';
 import { useAppMutation } from '../utils/Api';
 import { useNavigate } from 'react-router-dom';
-import { showMessage } from 'react-native-flash-message';
+import { toast } from 'react-hot-toast';
 
 export default function Register() {
   const navigate = useNavigate();
@@ -18,12 +18,7 @@ export default function Register() {
         navigate('/login');
       },
       onError: (error: any) => {
-        showMessage({
-          message: 'Error',
-          description: 'Network Error',
-          type: 'danger',
-          duration: 2000,
-        });
+        toast.error('Network Error');
       },
     },
   });
@@ -42,16 +37,15 @@ export default function Register() {
     name: 'password',
   });
 
+  const onSubmit = (data: any) => {
+    regMut.mutate(data);
+  };
+
   const onError = (err: any) => {
     const firstError = Object.values(err)[0] as any;
 
     if (firstError?.message) {
-      showMessage({
-        message: 'Error',
-        description: `Registration failed: ${firstError.message}`,
-        type: 'danger',
-        duration: 2000,
-      });
+      toast.error(`Registration failed: ${firstError.message}`);
     }
   };
 
@@ -139,7 +133,7 @@ export default function Register() {
             />
           </View>
           <View style={styles.buttonWrapper}>
-            <Button text={'Submit'} onPress={handleSubmit(regMut.mutate, onError)} />
+            <Button text={'Submit'} onPress={handleSubmit(onSubmit, onError)} />
             <Text style={styles.footerText} onPress={() => navigate('/login')}>
               {'Already have an account? Login.'}
             </Text>

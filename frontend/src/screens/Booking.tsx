@@ -6,8 +6,8 @@ import Config from '../utils/Config';
 import { Controller, useForm } from 'react-hook-form';
 import DateRangePicker from '../components/DatePicker.web';
 import LocationAutocompleteField from '../components/LocationAutocompleteField';
-import { showMessage } from 'react-native-flash-message';
 import { useEffect } from 'react';
+import { toast } from 'react-hot-toast';
 
 function getHoursDifference(range?: [Date, Date]): number {
   if (!range || !range[0] || !range[1]) return 0;
@@ -74,12 +74,7 @@ export default function Booking() {
         navigate('/bookings');
       },
       onError: (err: any) => {
-        showMessage({
-          message: 'Error',
-          description: 'Network Error',
-          type: 'danger',
-          duration: 2000,
-        });
+        toast.error('Network Error');
       },
     },
   });

@@ -9,7 +9,7 @@ import FileUpload from '../../components/FileUpload';
 import Config from '../../utils/Config';
 import { useEffect } from 'react';
 import useAccount from '../../hooks/Account';
-import { showMessage } from 'react-native-flash-message';
+import { toast } from 'react-hot-toast';
 
 type LayoutContext = {
   viewMode: boolean;
@@ -42,22 +42,12 @@ export default function AdminUser() {
       onSuccess: (data: any) => {
         reset({});
         queryClient.invalidateQueries({ queryKey: ['admin'] });
-        showMessage({
-          message: 'Success',
-          description: 'User created successfully',
-          type: 'success',
-          duration: 2000,
-        });
+        toast.success('User created successfully');
         navigate(`/admin/users/${data?.data?.id}`);
       },
       onError: (err: any) => {
         console.error(err);
-        showMessage({
-          message: 'Error',
-          description: 'Network Error',
-          type: 'danger',
-          duration: 2000,
-        });
+        toast.error('Network Error');
       },
     },
   });
@@ -74,21 +64,11 @@ export default function AdminUser() {
         }
         queryClient.invalidateQueries({ queryKey: ['admin'] });
         setViewMode(true);
-        showMessage({
-          message: 'Success',
-          description: 'User updated successfully',
-          type: 'success',
-          duration: 2000,
-        });
+        toast.success('User updated successfully');
       },
       onError: (err: any) => {
         console.error(err);
-        showMessage({
-          message: 'Error',
-          description: 'Network Error',
-          type: 'danger',
-          duration: 2000,
-        });
+        toast.error('Network Error');
       },
     },
   });
@@ -119,12 +99,7 @@ export default function AdminUser() {
     const firstError = Object.values(err)[0] as any;
 
     if (firstError?.message) {
-      showMessage({
-        message: 'Error',
-        description: `Error: ${firstError.message}`,
-        type: 'danger',
-        duration: 2000,
-      });
+      toast.error(`Error: ${firstError.message}`);
     }
   };
 

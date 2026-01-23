@@ -30,6 +30,7 @@
     "react-dom": "^19.1.1",
     "react-flatpickr": "^4.0.11",
     "react-hook-form": "^7.65.0",
+    "react-hot-toast": "^2.6.0",
     "react-native": "^0.83.1",
     "react-native-extended-stylesheet": "^0.12.0",
     "react-native-svg": "^15.15.1",
@@ -42,6 +43,7 @@
   },
   "devDependencies": {
     "@babel/plugin-proposal-export-namespace-from": "^7.18.9",
+    "@babel/preset-react": "^7.28.5",
     "@eslint/js": "^9.36.0",
     "@react-native/babel-preset": "^0.83.1",
     "@svgr/core": "^8.1.0",
@@ -61,7 +63,6 @@
     "react-native-svg-transformer": "^1.5.2",
     "vite": "^7.1.7",
     "vite-plugin-react-native-web": "^2.6.0",
-    "vite-plugin-require": "^1.2.14",
     "vite-plugin-svgr": "^4.5.0"
   }
 }

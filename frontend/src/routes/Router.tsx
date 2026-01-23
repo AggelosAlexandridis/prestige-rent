@@ -18,7 +18,6 @@ import AdminUsers from '../screens/admin/Users';
 import Settings from '../screens/Settings';
 import AdminCar from '../screens/admin/Car';
 import AdminUser from '../screens/admin/User';
-import FlashMessage from 'react-native-flash-message';
 import Profile from '../screens/Profile';
 import ResetPassword from '../screens/ResetPassword';
 import Booking from '../screens/Booking';
@@ -225,7 +224,6 @@ export default function Router() {
           </Route>
         </Route>
       </Routes>
-      <FlashMessage position="center" floating />
     </BrowserRouter>
   );
 }
