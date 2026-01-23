@@ -6,24 +6,29 @@ export default defineConfig({
   define: {
     global: 'window',
   },
+
   plugins: [react()],
+
   resolve: {
     alias: {
-      'react-native': 'react-native-web',
+      'react-native$': 'react-native-web',
       '@': path.resolve(__dirname, './src'),
     },
   },
+
   optimizeDeps: {
-    include: ['react-native-web', 'react-native-flash-message'],
-    esbuildOptions: {
-      loader: {
-        '.js': 'jsx',
-        '.ts': 'ts',
-        '.tsx': 'tsx',
-      },
+    include: ['react-native-web'],
+  },
+
+  build: {
+    commonjsOptions: {
+      include: [/node_modules/, /react-native-flash-message/],
+      transformMixedEsModules: true,
     },
   },
-  ssr: {
-    noExternal: ['react-native-flash-message'],
+
+  esbuild: {
+    jsx: 'automatic',
+    loader: 'jsx',
   },
 });
