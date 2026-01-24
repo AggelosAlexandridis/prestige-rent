@@ -4,8 +4,9 @@ workflow:
 
 stages:
   - backend
-  - frontend
+  - frontend_build
   - e2e
+  - frontend_deploy
 
 backend:
   stage: backend
@@ -45,7 +46,7 @@ backend:
       
 
 frontend_build:
-  stage: frontend
+  stage: frontend_build
   tags:
     - deploy
   only:
@@ -98,7 +99,7 @@ e2e_tests:
       EOF
       
 frontend_deploy:
-  stage: frontend
+  stage: frontend_deploy
   tags:
     - deploy
   needs:
