@@ -8,7 +8,10 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "playwright:install:arch": "playwright install",
+    "playwright:install:debian": "playwright install --with-deps",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fullcalendar/core": "^6.1.20",
@@ -45,6 +48,7 @@
     "@babel/plugin-proposal-export-namespace-from": "^7.18.9",
     "@babel/preset-react": "^7.28.5",
     "@eslint/js": "^9.36.0",
+    "@playwright/test": "^1.58.0",
     "@react-native/babel-preset": "^0.83.1",
     "@svgr/core": "^8.1.0",
     "@svgr/plugin-jsx": "^8.1.0",

@@ -5,6 +5,7 @@ workflow:
 stages:
   - backend
   - frontend
+  - e2e
 
 backend:
   stage: backend
@@ -15,7 +16,8 @@ backend:
   script:
     - |
       sudo -u deploy bash <<'EOF'
-      
+      set -e
+
       cd /home/deploy/prestige-rent
       git fetch origin master
       git pull origin master
@@ -42,7 +44,7 @@ backend:
       EOF
       
 
-frontend:
+frontend_build:
   stage: frontend
   tags:
     - deploy
@@ -51,14 +53,14 @@ frontend:
   script:
     - |
       sudo -u deploy bash <<'EOF'
-      
+      set -e
+
       cd /home/deploy/prestige-rent
       git fetch origin master
       git pull origin master
       
       export NVM_DIR="$HOME/.nvm"
       [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-
       nvm use --lts
 
       echo "Node: $(node -v)"
@@ -72,14 +74,47 @@ frontend:
       yarn build
       EOF
 
+e2e_tests:
+  stage: e2e
+  tags:
+    - deploy
+  only:
+    - master
+  script:
+    - |
+      sudo -u deploy bash <<'EOF'
+      set -e
+      
+      cd /home/deploy/prestige-rent/frontend
+      
+      export NVM_DIR="$HOME/.nvm"
+      [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+      nvm use --lts
+      
+      echo "Running Playwright E2E tests"
+      
+      yarn playwright:install:debian
+      yarn test:e2e
+      EOF
+      
+frontend_deploy:
+  stage: frontend
+  tags:
+    - deploy
+  needs:
+    - e2e_tests
+  only:
+    - master
+  script:
     - |
       sudo bash <<'EOF'
       set -e
-    
+
       rm -rf /var/www/frontend
       mkdir -p /var/www/frontend
       cp -r /home/deploy/prestige-rent/frontend/dist/. /var/www/frontend/
       chown -R www-data:www-data /var/www/frontend
       chmod 755 /var/www/frontend
       nginx -t
+      nginx -s reload
       EOF
