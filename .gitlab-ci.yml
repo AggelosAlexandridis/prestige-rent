@@ -1,72 +1,88 @@
-workflow:
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "master"'
-
 stages:
   - backend
   - frontend_build
   - e2e
   - frontend_deploy
 
+variables:
+  NODE_ENV: production
+  DEPLOY_USER: deploy
+  DEPLOY_PATH: /home/deploy/prestige-rent
+  FRONTEND_PATH: frontend
+  BACKEND_PATH: backend
+
+.setup_pnpm: &setup_pnpm
+  - corepack enable
+  - corepack prepare pnpm@latest --activate
+  - pnpm config set store-dir .pnpm-store
+  - pnpm install --frozen-lockfile
+
+.pnpm_cache: &pnpm_cache
+  key:
+    files:
+      - pnpm-lock.yaml
+  paths:
+    - node_modules/
+    - .pnpm-store
+
 backend:
   stage: backend
   tags: [deploy]
-  only: [master]
-  script: |
-    source /home/deploy/prestige-rent/.ci-node.sh
-    corepack prepare pnpm@latest --activate
-    npm install -g pm2
-    echo "pnpm: $(pnpm -v)"
-    echo "pm2: $(pm2 -v)"
-    cd /home/deploy/prestige-rent/backend
-    git fetch origin
-    git reset --hard origin/master
-    rm -rf node_modules dist
-    pnpm install
-    pnpm prisma generate
-    pnpm prisma db push
-    pnpm build
-    pm2 reload backend || pm2 start ecosystem.config.js
+  cache:
+    <<: *pnpm_cache
+  before_script:
+    - *setup_pnpm
+    - npm install -g pm2
+  script:
+    - cd $DEPLOY_PATH/$BACKEND_PATH
+    - git fetch origin
+    - git reset --hard origin/master
+    - rm -rf node_modules dist
+    - pnpm install
+    - pnpm prisma generate
+    - pnpm prisma db push
+    - pnpm build
+    - pm2 reload backend || pm2 start ecosystem.config.js
 
 frontend_build:
   stage: frontend_build
   tags: [deploy]
-  only: [master]
-  script: |
-    source /home/deploy/prestige-rent/.ci-node.sh
-    corepack prepare yarn@1.22.19 --activate
-    cd /home/deploy/prestige-rent/frontend
-    git fetch origin
-    git reset --hard origin/master
-    rm -rf node_modules dist .vite
-    yarn install --frozen-lockfile
-    yarn build
+  cache:
+    <<: *pnpm_cache
+  before_script:
+    - corepack enable
+    - corepack prepare yarn@1.22.19 --activate
+  script:
+    - cd $DEPLOY_PATH/$FRONTEND_PATH
+    - git fetch origin
+    - git reset --hard origin/master
+    - rm -rf node_modules dist .vite
+    - yarn install --frozen-lockfile
+    - yarn build
 
 e2e_tests:
   stage: e2e
   tags: [deploy]
-  only: [master]
-  script: |
-    source /home/deploy/prestige-rent/.ci-node.sh
-    corepack prepare yarn@1.22.19 --activate
-    cd /home/deploy/prestige-rent/frontend
-    yarn web > web.log 2>&1 &
-    SERVER_PID=$!
-    echo "Frontend started with PID: $SERVER_PID"
-    trap "kill $SERVER_PID || true" EXIT
-    npx wait-on http://localhost:5173 --timeout 20000
-    yarn playwright install
-    yarn test:e2e
+  before_script:
+    - corepack enable
+    - corepack prepare yarn@1.22.19 --activate
+  script:
+    - cd $DEPLOY_PATH/$FRONTEND_PATH
+    - yarn web > web.log 2>&1 &
+    - SERVER_PID=$!
+    - trap "kill $SERVER_PID || true" EXIT
+    - npx wait-on http://localhost:5173 --timeout 20000
+    - yarn playwright install
+    - yarn test:e2e
 
 frontend_deploy:
   stage: frontend_deploy
   tags: [deploy]
   needs: [e2e_tests]
-  only: [master]
   script:
     - sudo rm -rf /var/www/frontend
     - sudo mkdir -p /var/www/frontend
-    - sudo cp -r /home/deploy/prestige-rent/frontend/dist/. /var/www/frontend/
+    - sudo cp -r $DEPLOY_PATH/$FRONTEND_PATH/dist/. /var/www/frontend/
     - sudo chown -R www-data:www-data /var/www/frontend
     - sudo chmod -R 755 /var/www/frontend
     - sudo nginx -t
