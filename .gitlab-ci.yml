@@ -32,38 +32,31 @@ frontend_build:
   stage: frontend_build
   tags: [deploy]
   only: [master]
-  script:
-    - source /home/deploy/prestige-rent/.ci-node.sh
-
-    - corepack prepare yarn@1.22.19 --activate
-
-    - cd /home/deploy/prestige-rent/frontend
-    - git fetch origin
-    - git reset --hard origin/master
-
-    - rm -rf node_modules dist .vite
-    - yarn install --frozen-lockfile
-    - yarn build
+  script: |
+    source /home/deploy/prestige-rent/.ci-node.sh
+    corepack prepare yarn@1.22.19 --activate
+    cd /home/deploy/prestige-rent/frontend
+    git fetch origin
+    git reset --hard origin/master
+    rm -rf node_modules dist .vite
+    yarn install --frozen-lockfile
+    yarn build
 
 e2e_tests:
   stage: e2e
   tags: [deploy]
   only: [master]
-  script:
-    - source /home/deploy/prestige-rent/.ci-node.sh
-
-    - corepack prepare yarn@1.22.19 --activate
-
-    - cd /home/deploy/prestige-rent/frontend
-    - yarn web > web.log 2>&1 &
-    - SERVER_PID=$!
-    - echo "Frontend started with PID: $SERVER_PID"
-
-    - trap "kill $SERVER_PID || true" EXIT
-    - npx wait-on http://localhost:5173 --timeout 20000
-
-    - yarn playwright install
-    - yarn test:e2e
+  script: |
+    source /home/deploy/prestige-rent/.ci-node.sh
+    corepack prepare yarn@1.22.19 --activate
+    cd /home/deploy/prestige-rent/frontend
+    yarn web > web.log 2>&1 &
+    SERVER_PID=$!
+    echo "Frontend started with PID: $SERVER_PID"
+    trap "kill $SERVER_PID || true" EXIT
+    npx wait-on http://localhost:5173 --timeout 20000
+    yarn playwright install
+    yarn test:e2e
 
 frontend_deploy:
   stage: frontend_deploy
