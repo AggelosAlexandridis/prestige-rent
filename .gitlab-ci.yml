@@ -48,9 +48,9 @@ frontend_build:
   stage: frontend_build
   tags: [deploy]
   script:
-    - sudo -u deploy bash -c '
-      export NVM_DIR="$HOME/.nvm";
-      [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh";
+    - sudo -u deploy HOME=/home/deploy bash -c "
+      export NVM_DIR=\"$HOME/.nvm\";
+      [ -s \"\$NVM_DIR/nvm.sh\" ] && . \"\$NVM_DIR/nvm.sh\";
       nvm use 24.13.0;
       corepack enable;
       corepack prepare yarn@1.22.19 --activate;
@@ -61,7 +61,7 @@ frontend_build:
       rm -rf node_modules dist .vite;
       yarn install --frozen-lockfile;
       yarn build;
-      '
+      "
 
 e2e_tests:
   stage: e2e
