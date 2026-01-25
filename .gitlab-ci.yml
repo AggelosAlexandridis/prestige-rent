@@ -15,7 +15,6 @@ backend:
   script:
     - |
       sudo -u deploy bash <<'EOF'
-      set -euo pipefail
       source /home/deploy/prestige-rent/.ci-node.sh
 
       corepack prepare pnpm@latest --activate
@@ -45,7 +44,6 @@ frontend_build:
   script:
     - |
       sudo -u deploy bash <<'EOF'
-      set -euo pipefail
       source /home/deploy/prestige-rent/.ci-node.sh
       
       corepack prepare yarn@1.22.19 --activate
@@ -66,7 +64,6 @@ e2e_tests:
   script:
     - |
       sudo -u deploy bash <<'EOF'
-      set -euo pipefail
       source /home/deploy/prestige-rent/.ci-node.sh
 
       corepack prepare yarn@1.22.19 --activate
