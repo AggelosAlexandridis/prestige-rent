@@ -66,8 +66,12 @@ e2e_tests:
 
       cd /home/deploy/prestige-rent/frontend
 
+      yarn dev &
+      npx wait-on http://localhost:5173 --timeout 20000
+      
       yarn playwright install
       yarn test:e2e
+      kill $(jobs -p) || true
       EOF
 
 frontend_deploy:
