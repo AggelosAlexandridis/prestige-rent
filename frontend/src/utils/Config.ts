@@ -1,7 +1,7 @@
 const Config = {
   // API_BASE_URL: 'http://localhost:4567/api/',
   // API_BASE_URL: 'https://api.prestige-rent.shop/api/',
-  API_BASE_URL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:4567/api/',
+  API_BASE_URL: import.meta.env.VITE_API_BASE_URL || 'https://api.prestige-rent.shop/api/',
   PRIMARY_COLOR: '#006fff',
   ACCENT_COLOR: 'rgba(226,227,226,0.66)',
   HOVER_COLOR: '#E6E6E6FF',
