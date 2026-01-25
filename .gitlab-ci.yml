@@ -42,10 +42,12 @@ frontend_build:
   script:
     - |
       source /home/deploy/.ci-node.sh
-
+      
+      corepack prepare yarn@1.22.19 --activate
+      
       cd /home/deploy/prestige-rent/frontend
 
-      rm -rf node_modules dist
+      rm -rf node_modules
       yarn install --frozen-lockfile
       yarn build
 
