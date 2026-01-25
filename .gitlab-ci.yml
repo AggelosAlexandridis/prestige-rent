@@ -67,11 +67,21 @@ e2e_tests:
       cd /home/deploy/prestige-rent/frontend
 
       yarn web &
+      SERVER_PID=$!
+      echo "Frontend started with PID: $SERVER_PID"
+      
       npx wait-on http://localhost:5173 --timeout 20000
       
       yarn playwright install
-      yarn test:e2e
-      kill $(jobs -p) || true
+      if yarn test:e2e; then
+        echo "Tests passed!"
+      else
+        echo "Tests failed!"
+        kill $SERVER_PID
+        exit 1
+      fi
+
+      kill $SERVER_PID || true
       EOF
 
 frontend_deploy:
