@@ -3,10 +3,23 @@ workflow:
     - if: '$CI_COMMIT_BRANCH == "master"'
 
 stages:
+  - update
   - backend
   - frontend_build
   - e2e
   - frontend_deploy
+
+update:
+  stage: update
+  tags: [deploy]
+  only: [master]
+  script:
+    - |
+      sudo -u deploy bash << 'EOF'
+      cd /home/deploy/prestige-rent
+      git fetch
+      git pull origin master
+      EOF
 
 backend:
   stage: backend

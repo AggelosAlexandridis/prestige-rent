@@ -9,6 +9,3 @@ nvm use --lts
 corepack enable
 
 echo "Node: $(node -v)"
-
-git fetch
-git pull origin master
