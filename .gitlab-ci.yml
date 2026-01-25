@@ -14,7 +14,7 @@ backend:
   only: [master]
   script:
     - |
-      sudo -u deploy bash <<'EOF'
+      sudo -u deploy bash <<EOF
       source /home/deploy/prestige-rent/.ci-node.sh
 
       corepack prepare pnpm@latest --activate
@@ -43,7 +43,7 @@ frontend_build:
   only: [master]
   script:
     - |
-      sudo -u deploy bash <<'EOF'
+      sudo -u deploy bash <<EOF
       source /home/deploy/prestige-rent/.ci-node.sh
       
       corepack prepare yarn@1.22.19 --activate
@@ -63,7 +63,7 @@ e2e_tests:
   only: [master]
   script:
     - |
-      sudo -u deploy bash <<'EOF'
+      sudo -u deploy bash <<EOF
       source /home/deploy/prestige-rent/.ci-node.sh
 
       corepack prepare yarn@1.22.19 --activate
