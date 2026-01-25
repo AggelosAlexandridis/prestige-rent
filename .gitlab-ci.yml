@@ -8,19 +8,6 @@ stages:
   - e2e
   - frontend_deploy
 
-.default_node_setup: &node_setup |
-  set -e
-
-  export NVM_DIR="$HOME/.nvm"
-  [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-
-  nvm install --lts
-  nvm use --lts
-
-  corepack enable
-
-  echo "Node: $(node -v)"
-
 backend:
   stage: backend
   tags: [deploy]
@@ -28,7 +15,7 @@ backend:
   script:
     - |
       sudo -u deploy bash <<'EOF'
-      <<: *node_setup
+      source /home/deploy/.ci-node.sh
 
       corepack prepare pnpm@latest --activate
       npm install -g pm2
@@ -55,11 +42,9 @@ frontend_build:
   script:
     - |
       sudo -u deploy bash <<'EOF'
-      <<: *node_setup
+      source /home/deploy/.ci-node.sh
 
       corepack prepare yarn@stable --activate
-
-      echo "yarn: $(yarn -v)"
 
       cd /home/deploy/prestige-rent/frontend
 
@@ -75,13 +60,11 @@ e2e_tests:
   script:
     - |
       sudo -u deploy bash <<'EOF'
-      <<: *node_setup
+      source /home/deploy/.ci-node.sh
 
       corepack prepare yarn@stable --activate
 
       cd /home/deploy/prestige-rent/frontend
-
-      echo "Running Playwright E2E tests"
 
       yarn playwright:install:debian
       yarn test:e2e
@@ -99,7 +82,6 @@ frontend_deploy:
 
       rm -rf /var/www/frontend
       mkdir -p /var/www/frontend
-
       cp -r /home/deploy/prestige-rent/frontend/dist/. /var/www/frontend/
 
       chown -R www-data:www-data /var/www/frontend
