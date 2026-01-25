@@ -66,7 +66,7 @@ e2e_tests:
 
       cd /home/deploy/prestige-rent/frontend
 
-      yarn dev &
+      yarn web &
       npx wait-on http://localhost:5173 --timeout 20000
       
       yarn playwright install
