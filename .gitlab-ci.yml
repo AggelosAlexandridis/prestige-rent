@@ -12,28 +12,21 @@ backend:
   stage: backend
   tags: [deploy]
   only: [master]
-  script:
-    - source /home/deploy/prestige-rent/.ci-node.sh
-
-    # Ensure pnpm and pm2 are available
-    - corepack prepare pnpm@latest --activate
-    - npm install -g pm2
-
-    - echo "pnpm: $(pnpm -v)"
-    - echo "pm2: $(pm2 -v)"
-
-    - cd /home/deploy/prestige-rent/backend
-    - git fetch origin
-    - git reset --hard origin/master
-
-    - rm -rf node_modules dist
-
-    - pnpm install
-    - pnpm prisma generate
-    - pnpm prisma db push
-    - pnpm build
-
-    - pm2 reload backend || pm2 start ecosystem.config.js
+  script: |
+    source /home/deploy/prestige-rent/.ci-node.sh
+    corepack prepare pnpm@latest --activate
+    npm install -g pm2
+    echo "pnpm: $(pnpm -v)"
+    echo "pm2: $(pm2 -v)"
+    cd /home/deploy/prestige-rent/backend
+    git fetch origin
+    git reset --hard origin/master
+    rm -rf node_modules dist
+    pnpm install
+    pnpm prisma generate
+    pnpm prisma db push
+    pnpm build
+    pm2 reload backend || pm2 start ecosystem.config.js
 
 frontend_build:
   stage: frontend_build
