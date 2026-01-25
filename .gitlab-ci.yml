@@ -41,17 +41,13 @@ frontend_build:
   only: [master]
   script:
     - |
-      #sudo -u deploy bash <<'EOF'
       source /home/deploy/.ci-node.sh
-
-      corepack prepare yarn@stable --activate
 
       cd /home/deploy/prestige-rent/frontend
 
-      rm -rf node_modules dist .yarn/cache .yarn/build-state.yml .pnp.*
-      yarn install --immutable
+      rm -rf node_modules dist
+      yarn install --frozen-lockfile
       yarn build
-      EOF
 
 e2e_tests:
   stage: e2e
@@ -59,16 +55,14 @@ e2e_tests:
   only: [master]
   script:
     - |
-      sudo -u deploy bash <<'EOF'
       source /home/deploy/.ci-node.sh
 
-      corepack prepare yarn@stable --activate
+      corepack prepare yarn@1.22.19 --activate
 
       cd /home/deploy/prestige-rent/frontend
 
       yarn playwright:install:debian
       yarn test:e2e
-      EOF
 
 frontend_deploy:
   stage: frontend_deploy
