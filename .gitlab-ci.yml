@@ -49,7 +49,7 @@ frontend_build:
       cd /home/deploy/prestige-rent/frontend
 
       rm -rf node_modules dist
-      yarn install --frozen-lockfile
+      yarn install --immutable
       yarn build
       EOF
 
