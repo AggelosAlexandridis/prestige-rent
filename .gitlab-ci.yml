@@ -29,12 +29,12 @@ backend:
   stage: backend
   tags: [deploy]
   before_script: |
-    - export NVM_DIR="$HOME/.nvm"
-    - [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-    - nvm use 24.13.0
-    - corepack enable
-    - corepack prepare pnpm@latest --activate
-    - npm install -g pm2
+    export NVM_DIR="$HOME/.nvm"
+    [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+    nvm use 24.13.0
+    corepack enable
+    corepack prepare pnpm@latest --activate
+    npm install -g pm2
   script:
     - cd /home/deploy/prestige-rent/backend
     - git fetch origin
