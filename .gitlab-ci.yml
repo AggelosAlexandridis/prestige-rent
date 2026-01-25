@@ -73,15 +73,18 @@ e2e_tests:
       npx wait-on http://localhost:5173 --timeout 20000
       
       yarn playwright install
-      if yarn test:e2e; then
+      yarn test:e2e
+      TEST_EXIT_CODE=$?
+
+      fuser -k 5173/tcp || true
+
+      if [ $TEST_EXIT_CODE -eq 0 ]; then
         echo "Tests passed!"
+        exit 0
       else
         echo "Tests failed!"
-        kill $SERVER_PID
         exit 1
       fi
-
-      kill $SERVER_PID || true
       EOF
 
 frontend_deploy:
