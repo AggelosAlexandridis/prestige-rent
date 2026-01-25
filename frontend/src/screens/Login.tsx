@@ -15,7 +15,6 @@ export default function Login() {
     path: 'login',
     mutationOptions: {
       onSuccess: (result: any) => {
-        console.log(result);
         localStorage.setItem('token', result?.token);
         Api.defaults.headers.common.Authorization = 'Bearer ' + result?.token;
         reset();

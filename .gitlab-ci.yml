@@ -47,9 +47,9 @@ frontend_build:
       corepack prepare yarn@1.22.19 --activate
       
       cd /home/deploy/prestige-rent/frontend
-      echo "VITE_API_BASE_URL='https://api.prestige-rent.shop/api/'" > .env
+      echo 'VITE_API_BASE_URL="https://api.prestige-rent.shop/api/"' > .env
       
-      rm -rf node_modules
+      rm -rf node_modules dist .vite
       yarn install --frozen-lockfile
       yarn build
       EOF
