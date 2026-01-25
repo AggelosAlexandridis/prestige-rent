@@ -41,7 +41,7 @@ frontend_build:
   only: [master]
   script:
     - |
-      sudo -u deploy bash <<'EOF'
+      #sudo -u deploy bash <<'EOF'
       source /home/deploy/.ci-node.sh
 
       corepack prepare yarn@stable --activate
