@@ -16,6 +16,9 @@ backend:
     - |
       sudo -u deploy bash <<'EOF'
       source /home/deploy/.ci-node.sh
+      
+      git fetch
+      git pull origin master
 
       corepack prepare pnpm@latest --activate
       npm install -g pm2
