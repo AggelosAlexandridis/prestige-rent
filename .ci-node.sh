@@ -4,8 +4,7 @@ set -e
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
 
-nvm install --lts --no-progress --latest-npm
-nvm use --lts
+nvm use 24.13.0
 
 corepack enable
 
