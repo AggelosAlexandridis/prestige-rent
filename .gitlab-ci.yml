@@ -30,20 +30,19 @@ backend:
   tags: [deploy]
   script:
     - sudo -u deploy bash -c '
-      export NVM_DIR="$HOME/.nvm"
-      [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-      nvm use 24.13.0
-      corepack enable
-      git config --global --add safe.directory /home/deploy/prestige-rent
-      cd /home/deploy/prestige-rent/backend
-      rm -rf node_modules dist
-      pnpm install
-      pnpm prisma generate
-      pnpm prisma db push
-      pnpm build
-      pm2 reload backend || pm2 start ecosystem.config.js
+      export NVM_DIR="$HOME/.nvm";
+      [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh";
+      nvm use 24.13.0;
+      corepack enable;
+      git config --global --add safe.directory /home/deploy/prestige-rent;
+      cd /home/deploy/prestige-rent/backend;
+      rm -rf node_modules dist;
+      pnpm install;
+      pnpm prisma generate;
+      pnpm prisma db push;
+      pnpm build;
+      pm2 reload backend || pm2 start ecosystem.config.js;
       '
-
 
 frontend_build:
   stage: frontend_build
