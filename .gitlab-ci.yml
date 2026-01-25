@@ -48,7 +48,7 @@ frontend_build:
 
       cd /home/deploy/prestige-rent/frontend
 
-      rm -rf node_modules dist
+      rm -rf node_modules dist .yarn/cache .yarn/build-state.yml .pnp.*
       yarn install --immutable
       yarn build
       EOF
