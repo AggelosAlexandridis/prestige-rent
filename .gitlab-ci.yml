@@ -28,13 +28,15 @@ variables:
 backend:
   stage: backend
   tags: [deploy]
-  cache:
-    <<: *pnpm_cache
-  before_script:
-    - *setup_pnpm
+  before_script: |
+    - export NVM_DIR="$HOME/.nvm"
+    - [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+    - nvm use 24.13.0
+    - corepack enable
+    - corepack prepare pnpm@latest --activate
     - npm install -g pm2
   script:
-    - cd $DEPLOY_PATH/$BACKEND_PATH
+    - cd /home/deploy/prestige-rent/backend
     - git fetch origin
     - git reset --hard origin/master
     - rm -rf node_modules dist
@@ -43,6 +45,7 @@ backend:
     - pnpm prisma db push
     - pnpm build
     - pm2 reload backend || pm2 start ecosystem.config.js
+
 
 frontend_build:
   stage: frontend_build
