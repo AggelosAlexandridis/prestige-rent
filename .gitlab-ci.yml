@@ -8,29 +8,31 @@ stages:
   - e2e
   - frontend_deploy
 
+.default_node_setup: &node_setup |
+  set -e
+
+  export NVM_DIR="$HOME/.nvm"
+  [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+
+  nvm install --lts
+  nvm use --lts
+
+  corepack enable
+
+  echo "Node: $(node -v)"
+
 backend:
   stage: backend
-  tags:
-    - deploy
-  only:
-    - master
+  tags: [deploy]
+  only: [master]
   script:
     - |
       sudo -u deploy bash <<'EOF'
-      set -e
+      <<: *node_setup
 
-      cd /home/deploy/prestige-rent
-      git fetch origin master
-      git pull origin master
+      corepack prepare pnpm@latest --activate
+      npm install -g pm2
 
-      echo $HOME
-      export NVM_DIR="$HOME/.nvm"
-      [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-
-      nvm install --lts
-      nvm use --lts
-
-      echo "Node: $(node -v)"
       echo "pnpm: $(pnpm -v)"
       echo "pm2: $(pm2 -v)"
 
@@ -43,71 +45,53 @@ backend:
       pnpm prisma db push
       pnpm build
 
-      pm2 reload backend || pm2 start /home/deploy/prestige-rent/backend/ecosystem.config.js
+      pm2 reload backend || pm2 start ecosystem.config.js
       EOF
-      
 
 frontend_build:
   stage: frontend_build
-  tags:
-    - deploy
-  only:
-    - master
+  tags: [deploy]
+  only: [master]
   script:
     - |
       sudo -u deploy bash <<'EOF'
-      set -e
+      <<: *node_setup
 
-      cd /home/deploy/prestige-rent
-      git fetch origin master
-      git pull origin master
-      
-      export NVM_DIR="$HOME/.nvm"
-      [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-      nvm use --lts
+      corepack prepare yarn@stable --activate
 
-      echo "Node: $(node -v)"
       echo "yarn: $(yarn -v)"
-      
-      echo "Starting frontend deployment"
+
       cd /home/deploy/prestige-rent/frontend
-      
+
       rm -rf node_modules dist
-      yarn install
+      yarn install --frozen-lockfile
       yarn build
       EOF
 
 e2e_tests:
   stage: e2e
-  tags:
-    - deploy
-  only:
-    - master
+  tags: [deploy]
+  only: [master]
   script:
     - |
       sudo -u deploy bash <<'EOF'
-      set -e
-      
+      <<: *node_setup
+
+      corepack prepare yarn@stable --activate
+
       cd /home/deploy/prestige-rent/frontend
-      
-      export NVM_DIR="$HOME/.nvm"
-      [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-      nvm use --lts
-      
+
       echo "Running Playwright E2E tests"
-      
+
       yarn playwright:install:debian
       yarn test:e2e
       EOF
-      
+
 frontend_deploy:
   stage: frontend_deploy
-  tags:
-    - deploy
-  needs:
-    - e2e_tests
-  only:
-    - master
+  tags: [deploy]
+  needs: [e2e_tests]
+  only: [master]
   script:
     - |
       sudo bash <<'EOF'
@@ -115,9 +99,12 @@ frontend_deploy:
 
       rm -rf /var/www/frontend
       mkdir -p /var/www/frontend
+
       cp -r /home/deploy/prestige-rent/frontend/dist/. /var/www/frontend/
+
       chown -R www-data:www-data /var/www/frontend
-      chmod 755 /var/www/frontend
+      chmod -R 755 /var/www/frontend
+
       nginx -t
       nginx -s reload
       EOF
