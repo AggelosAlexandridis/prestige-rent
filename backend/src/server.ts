@@ -65,7 +65,6 @@ async function startServer() {
 
   // Middleware: authenticate
   fastify.decorate('authenticate', async (req: FastifyRequest, res: FastifyReply) => {
-    if (req.method === 'OPTIONS') return; // let preflight pass
     try {
       const payload = await req.jwtVerify<{ userId: number; role: string }>();
       const user = await prismaClient.user.findFirst({
