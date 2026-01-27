@@ -21,6 +21,7 @@ export default function Login() {
         navigate('/');
       },
       onError: (error: any) => {
+        console.error('Login error:', error);
         toast.error('Network Error');
       },
     },
