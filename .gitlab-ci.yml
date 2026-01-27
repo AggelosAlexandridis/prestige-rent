@@ -89,12 +89,10 @@ frontend_deploy:
   tags: [deploy]
 #  needs: [e2e_tests]
   script:
-    - sudo bash -c "
-      rm -rf /var/www/frontend;
-      mkdir -p /var/www/frontend;
-      cp -r $DEPLOY_PATH/$FRONTEND_PATH/dist/. /var/www/frontend/;
-      chown -R www-data:www-data /var/www/frontend;
-      chmod -R 755 /var/www/frontend;
-      nginx -t;
-      nginx -s reload;
-      "
+    - sudo rm -rf /var/www/frontend
+    - sudo mkdir -p /var/www/frontend
+    - sudo cp -r $DEPLOY_PATH/$FRONTEND_PATH/dist/. /var/www/frontend/
+    - sudo chown -R www-data:www-data /var/www/frontend
+    - sudo chmod -R 755 /var/www/frontend
+    - sudo nginx -t
+    - sudo nginx -s reload
