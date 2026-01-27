@@ -75,7 +75,6 @@ e2e_tests:
       corepack prepare yarn@1.22.19 --activate;
       cd $DEPLOY_PATH/$FRONTEND_PATH;
       git config --global --add safe.directory $DEPLOY_PATH;
-      export VITE_API_URL=http://localhost:4567;
       yarn vite --port 5177 --strictPort --host 0.0.0.0 > web.log 2>&1 &
       SERVER_PID=\$!;
       trap 'kill \$SERVER_PID || true' EXIT;
