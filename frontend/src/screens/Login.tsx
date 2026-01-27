@@ -22,7 +22,6 @@ export default function Login() {
       },
       onError: (error: any) => {
         toast.error('Network Error');
-        console.log(error);
       },
     },
   });
