@@ -55,11 +55,6 @@ async function startServer() {
     prefix: '/uploads/',
   });
 
-  // handle options
-  fastify.options('*', (_, reply) => {
-    reply.send();
-  });
-
   // Middleware
   fastify.decorate('authenticate', async (req: FastifyRequest, res: FastifyReply) => {
     if (req.method === 'OPTIONS') return;
