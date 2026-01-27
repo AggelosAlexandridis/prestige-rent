@@ -3,6 +3,11 @@ import cors from '@fastify/cors';
 import jwt from '@fastify/jwt';
 import multipart from '@fastify/multipart';
 import rateLimit from '@fastify/rate-limit';
+import fastifyStatic from '@fastify/static';
+import path from 'path';
+import fs from 'fs/promises';
+import { prismaClient } from './utils/db';
+
 import globalRoutes from './routes/globalRoutes';
 import account from './routes/account';
 import cars from './routes/client/cars';
@@ -11,30 +16,34 @@ import cards from './routes/client/cards';
 import bookings from './routes/client/bookings';
 import adminCars from './routes/admin/adminCars';
 import uploadRoutes from './routes/upload';
-import { eventsRoute } from './routes/events';
-import path from 'path';
-import fastifyStatic from '@fastify/static';
-import { prismaClient } from './utils/db';
-import fs from 'fs/promises';
-import './cron/cleanupBookings';
 import adminUsers from './routes/admin/adminUsers';
 import placesRoutes from './routes/places';
+import { eventsRoute } from './routes/events';
+import './cron/cleanupBookings';
 
 async function startServer() {
   const fastify = Fastify({ logger: true });
 
-  // Make sure uploads directory exists
+  // Ensure uploads directory exists
   const uploadsDir = path.join(process.cwd(), 'uploads');
   await fs.mkdir(uploadsDir, { recursive: true });
 
-  // Cors setup
+  // CORS setup
   await fastify.register(cors, {
-    origin: [
-      'http://localhost:5173',
-      'http://localhost:5177',
-      'https://prestige-rent.shop',
-      'https://www.prestige-rent.shop',
-    ],
+    origin: (origin, cb) => {
+      const allowedOrigins = [
+        'https://prestige-rent.shop',
+        'https://www.prestige-rent.shop',
+        'http://localhost:5173', // dev
+        'http://localhost:5177', // dev preview
+      ];
+      if (!origin || allowedOrigins.includes(origin)) {
+        cb(null, true);
+      } else {
+        //@ts-ignore
+        cb(new Error('Not allowed by CORS'));
+      }
+    },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Authorization', 'Content-Type'],
@@ -43,34 +52,26 @@ async function startServer() {
   // JWT setup
   await fastify.register(jwt, { secret: process.env.JWT_SECRET || 'su5afub@r14141!!asd' });
 
-  // Multipart support for file uploads
+  // Multipart for uploads
   await fastify.register(multipart, {
-    limits: {
-      fileSize: 5 * 1024 * 1024, // 5MB limit
-    },
+    limits: { fileSize: 5 * 1024 * 1024 },
   });
 
-  // Static Images Setup
+  // Static files
   fastify.register(fastifyStatic, {
     root: uploadsDir,
     prefix: '/uploads/',
   });
 
-  // Middleware
+  // Middleware: authenticate
   fastify.decorate('authenticate', async (req: FastifyRequest, res: FastifyReply) => {
-    if (req.method === 'OPTIONS') return;
-
+    if (req.method === 'OPTIONS') return; // let preflight pass
     try {
       const payload = await req.jwtVerify<{ userId: number; role: string }>();
-
       const user = await prismaClient.user.findFirst({
         where: { id: payload.userId, role: payload.role },
       });
-
-      if (!user) {
-        return res.status(401).send({ status: 'error', message: 'User not found' });
-      }
-
+      if (!user) return res.status(401).send({ status: 'error', message: 'User not found' });
       req.user = user;
     } catch {
       return res.status(401).send({ status: 'error', message: 'Unauthorized' });
@@ -82,15 +83,15 @@ async function startServer() {
   await fastify.register(account, { prefix: '/api/account' });
   await fastify.register(placesRoutes, { prefix: '/api/places' });
 
-  // Client Routes
+  // Client routes
   await fastify.register(cars, { prefix: '/api/cars' });
   await fastify.register(cards, { prefix: '/api/cards' });
 
-  // Admin Routes
+  // Admin routes
   await fastify.register(adminCars, { prefix: '/api/admin/cars' });
   await fastify.register(adminUsers, { prefix: '/api/admin/users' });
 
-  // Events route
+  // Events
   await fastify.register(eventsRoute, { prefix: '/api' });
 
   // Routes with rate limiting
@@ -136,13 +137,14 @@ async function startServer() {
     await fastify.register(likes, { prefix: '/api/likes' });
   });
 
+  // Print routes for debug
   fastify.ready(err => {
     if (err) throw err;
     console.log('Registered routes:');
     fastify.printRoutes();
   });
 
-  // Start
+  // Start server
   fastify.listen({ host: '0.0.0.0', port: 4567 }, (err, address) => {
     if (err) throw err;
     console.log('Server listening on', address);
