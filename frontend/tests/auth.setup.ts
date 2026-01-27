@@ -23,6 +23,9 @@ setup('auth', async ({ page }) => {
     .click();
   await page.locator('input[type="password"]').fill('qwerqwerqwer');
   await page.getByText('Submit').click();
+  page.on('requestfailed', request => {
+    console.error('Request failed:', request.url(), request.failure()?.errorText);
+  });
   await page.waitForURL('**/', { timeout: 20000 });
   await page.context().storageState({ path: authFile });
 });

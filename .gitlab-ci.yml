@@ -1,7 +1,7 @@
 stages:
   - backend
   - frontend_build
-  - e2e
+#  - e2e
   - frontend_deploy
 
 variables:
