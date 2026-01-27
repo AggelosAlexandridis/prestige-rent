@@ -30,20 +30,7 @@ async function startServer() {
 
   // CORS setup
   await fastify.register(cors, {
-    origin: (origin, cb) => {
-      const allowedOrigins = [
-        'https://prestige-rent.shop',
-        'https://www.prestige-rent.shop',
-        'http://localhost:5173', // dev
-        'http://localhost:5177', // dev preview
-      ];
-      if (!origin || allowedOrigins.includes(origin)) {
-        cb(null, true);
-      } else {
-        //@ts-ignore
-        cb(new Error('Not allowed by CORS'));
-      }
-    },
+    origin: true,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Authorization', 'Content-Type'],
