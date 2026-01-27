@@ -29,7 +29,11 @@ async function startServer() {
 
   // Cors setup
   await fastify.register(cors, {
-    origin: '*',
+    origin: [
+      'http://localhost:5173',
+      'https://prestige-rent.shop',
+      'https://www.prestige-rent.shop',
+    ],
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Authorization', 'Content-Type'],
@@ -51,8 +55,15 @@ async function startServer() {
     prefix: '/uploads/',
   });
 
+  // handle options
+  fastify.options('*', (_, reply) => {
+    reply.send();
+  });
+
   // Middleware
   fastify.decorate('authenticate', async (req: FastifyRequest, res: FastifyReply) => {
+    if (req.method === 'OPTIONS') return;
+
     try {
       const payload = await req.jwtVerify<{ userId: number; role: string }>();
 
@@ -65,7 +76,7 @@ async function startServer() {
       }
 
       req.user = user;
-    } catch (err) {
+    } catch {
       return res.status(401).send({ status: 'error', message: 'Unauthorized' });
     }
   });
@@ -92,7 +103,7 @@ async function startServer() {
     await instance.register(rateLimit, {
       max: 4,
       timeWindow: '1 minute',
-      keyGenerator: (req: any) => req.user?.id || req.ip,
+      keyGenerator: (req: any) => req.user?.id ?? req.ip,
       errorResponseBuilder: (req, context) => ({
         status: 'rate_limit_error',
         message: `Too many uploads. Try again in ${Math.ceil(context.ttl / 1000)}s`,
@@ -106,7 +117,7 @@ async function startServer() {
     await instance.register(rateLimit, {
       max: 4,
       timeWindow: '1 minute',
-      keyGenerator: (req: any) => req.user?.id || req.ip,
+      keyGenerator: (req: any) => req.user?.id ?? req.ip,
       errorResponseBuilder: (req, context) => ({
         status: 'rate_limit_error',
         message: `Too many bookings. Try again in ${Math.ceil(context.ttl / 1000)}s`,
@@ -120,7 +131,7 @@ async function startServer() {
     await instance.register(rateLimit, {
       max: 20,
       timeWindow: '1 minute',
-      keyGenerator: (req: any) => req.user?.id || req.ip,
+      keyGenerator: (req: any) => req.user?.id ?? req.ip,
       errorResponseBuilder: (req, context) => ({
         status: 'rate_limit_error',
         message: `Too many likes. Try again in ${Math.ceil(context.ttl / 1000)}s`,
