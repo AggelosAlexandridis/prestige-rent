@@ -2,7 +2,7 @@ import { test } from '@playwright/test';
 
 test.describe('generic', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('http://localhost:5173/');
+    await page.goto('http://localhost:5177/');
   });
 
   test('test', async ({ page }) => {

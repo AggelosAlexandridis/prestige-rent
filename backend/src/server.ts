@@ -31,6 +31,7 @@ async function startServer() {
   await fastify.register(cors, {
     origin: [
       'http://localhost:5173',
+      'http://localhost:5177',
       'https://prestige-rent.shop',
       'https://www.prestige-rent.shop',
     ],
