@@ -28,12 +28,33 @@ async function startServer() {
   const uploadsDir = path.join(process.cwd(), 'uploads');
   await fs.mkdir(uploadsDir, { recursive: true });
 
+  fastify.addHook('onRequest', async (request, reply) => {
+    // Always set CORS headers
+    const origin = request.headers.origin || '*';
+    reply.header('Access-Control-Allow-Origin', origin);
+    reply.header('Access-Control-Allow-Credentials', 'true');
+    reply.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS, PATCH');
+    reply.header(
+      'Access-Control-Allow-Headers',
+      'Origin, X-Requested-With, Content-Type, Accept, Authorization'
+    );
+    reply.header('Access-Control-Max-Age', '86400');
+
+    // Immediately respond to OPTIONS
+    if (request.method === 'OPTIONS') {
+      reply.code(200).send();
+      return reply;
+    }
+  });
+
   // CORS setup
   await fastify.register(cors, {
     origin: true,
     credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Authorization', 'Content-Type'],
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
+    allowedHeaders: ['Origin', 'X-Requested-With', 'Content-Type', 'Accept', 'Authorization'],
+    exposedHeaders: ['Authorization'],
+    maxAge: 86400,
   });
 
   // JWT setup
