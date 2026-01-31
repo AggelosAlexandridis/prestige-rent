@@ -32,12 +32,12 @@ async function startServer() {
     allowedHeaders: ['Origin', 'X-Requested-With', 'Content-Type', 'Accept', 'Authorization'],
     preflightContinue: false,
   });
-  
+
   fastify.addHook('onRequest', async (req, reply) => {
     if (req.method === 'OPTIONS') {
       return reply.send();
     }
-  });  
+  });
 
   // Ensure uploads directory exists
   const uploadsDir = path.join(process.cwd(), 'uploads');
@@ -93,7 +93,7 @@ async function startServer() {
     await instance.register(rateLimit, {
       max: 4,
       timeWindow: '1 minute',
-      skip: (req) => req.method === 'OPTIONS',
+      skip: req => req.method === 'OPTIONS',
       keyGenerator: (req: any) => req.user?.id ?? req.ip,
       errorResponseBuilder: (req, context) => ({
         status: 'rate_limit_error',
@@ -108,7 +108,7 @@ async function startServer() {
     await instance.register(rateLimit, {
       max: 4,
       timeWindow: '1 minute',
-      skip: (req) => req.method === 'OPTIONS',
+      skip: req => req.method === 'OPTIONS',
       keyGenerator: (req: any) => req.user?.id ?? req.ip,
       errorResponseBuilder: (req, context) => ({
         status: 'rate_limit_error',
@@ -123,7 +123,7 @@ async function startServer() {
     await instance.register(rateLimit, {
       max: 20,
       timeWindow: '1 minute',
-      skip: (req) => req.method === 'OPTIONS',
+      skip: req => req.method === 'OPTIONS',
       keyGenerator: (req: any) => req.user?.id ?? req.ip,
       errorResponseBuilder: (req, context) => ({
         status: 'rate_limit_error',
@@ -133,7 +133,6 @@ async function startServer() {
     await fastify.register(likes, { prefix: '/api/likes' });
   });
 
-  // Print routes for debug
   fastify.ready(err => {
     if (err) throw err;
     console.log('Registered routes:');

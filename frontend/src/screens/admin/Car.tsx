@@ -49,7 +49,6 @@ export default function AdminCar() {
         reset({});
         queryClient.invalidateQueries({ queryKey: ['cars'] });
         queryClient.invalidateQueries({ queryKey: ['admin'] });
-        console.log(data);
         navigate(`/admin/cars/${data?.data?.id}`);
         toast.success('Car created successfully');
       },
@@ -69,7 +68,6 @@ export default function AdminCar() {
         reset({});
         queryClient.invalidateQueries({ queryKey: ['cars'] });
         queryClient.invalidateQueries({ queryKey: ['admin', 'cars'] });
-        console.log(data);
         setViewMode(true);
         toast.success('Car updated successfully');
       },

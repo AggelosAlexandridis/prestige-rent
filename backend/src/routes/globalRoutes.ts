@@ -90,8 +90,6 @@ export default async function globalRoutes(fastify: FastifyInstance) {
         },
       });
 
-      console.log('DASDA', req.body?.emailOrUsername, user);
-
       if (!user) {
         return res.status(404).send({ status: 'error', message: 'User Not Found' });
       }

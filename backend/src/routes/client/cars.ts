@@ -24,7 +24,6 @@ export default async function cars(fastify: FastifyInstance) {
       }>,
       res: FastifyReply
     ) => {
-      console.log('FITLERS', req.query);
       //@ts-ignore
       const priceRange = req.query?.price_range || req.query?.['price_range[]'];
       const data = await prismaClient.car.findMany({

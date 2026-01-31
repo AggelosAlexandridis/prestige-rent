@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, ImageBackground, Dimensions } from 'react-native';
+import { Dimensions, ImageBackground, Text, View } from 'react-native';
 import TextInput from '../components/TextInput';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import WidthWrapper from '../components/WidthWrapper';
@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import loginImage from '../assets/IMG_4581.jpg';
 import { toast } from 'react-hot-toast';
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 const { height: screenHeight, width: screenWidth } = Dimensions.get('window');
 
@@ -56,100 +57,101 @@ export default function Register() {
   return (
     <ImageBackground source={loginImage} style={styles.background} resizeMode="cover">
       <View style={styles.overlay}>
-          <Text style={styles.header}>{t('register_header')}</Text>
-          <View style={styles.inputsWrapper}>
-            <Controller
-              control={control}
-              name={'email'}
-              rules={{ required: 'Email is required' }}
-              render={({ field: { onChange, value, onBlur } }) => (
-                <TextInput
-                  label={'Email'}
-                  style={styles.inputs}
-                  onChange={onChange}
-                  value={value}
-                  onBlur={onBlur}
-                />
-              )}
-            />
+        <WidthWrapper width={500}>
+          <View style={styles.container}>
+            <Text style={styles.header}>{t('register_header')}</Text>
+            <View style={styles.inputsWrapper}>
+              <Controller
+                control={control}
+                name={'email'}
+                rules={{ required: 'Email is required' }}
+                render={({ field: { onChange, value, onBlur } }) => (
+                  <TextInput
+                    label={'Email'}
+                    style={styles.inputs}
+                    onChange={onChange}
+                    value={value}
+                    onBlur={onBlur}
+                  />
+                )}
+              />
 
-            <Controller
-              control={control}
-              name={'username'}
-              rules={{
-                required: 'Username is required',
-              }}
-              render={({ field: { onChange, value, onBlur } }) => (
-                <TextInput
-                  label={'Username'}
-                  style={styles.inputs}
-                  onChange={onChange}
-                  value={value}
-                  onBlur={onBlur}
-                />
-              )}
-            />
+              <Controller
+                control={control}
+                name={'username'}
+                rules={{
+                  required: 'Username is required',
+                }}
+                render={({ field: { onChange, value, onBlur } }) => (
+                  <TextInput
+                    label={'Username'}
+                    style={styles.inputs}
+                    onChange={onChange}
+                    value={value}
+                    onBlur={onBlur}
+                  />
+                )}
+              />
 
-            <Controller
-              control={control}
-              name={'password'}
-              rules={{
-                required: 'Password is required',
-                minLength: {
-                  value: 6,
-                  message: 'Password must be at least 6 characters',
-                },
-              }}
-              render={({ field: { onChange, value, onBlur } }) => (
-                <TextInput
-                  label={t('password_label')}
-                  secureTextEntry={true}
-                  style={styles.inputs}
-                  onChange={onChange}
-                  value={value}
-                  onBlur={onBlur}
-                />
-              )}
-            />
+              <Controller
+                control={control}
+                name={'password'}
+                rules={{
+                  required: 'Password is required',
+                  minLength: {
+                    value: 6,
+                    message: 'Password must be at least 6 characters',
+                  },
+                }}
+                render={({ field: { onChange, value, onBlur } }) => (
+                  <TextInput
+                    label={t('password_label')}
+                    secureTextEntry={true}
+                    style={styles.inputs}
+                    onChange={onChange}
+                    value={value}
+                    onBlur={onBlur}
+                  />
+                )}
+              />
 
-            <Controller
-              control={control}
-              name={'password_confirmation'}
-              rules={{
-                required: 'Password is required',
-                minLength: {
-                  value: 6,
-                  message: 'Password must be at least 6 characters',
-                },
-                validate: value => value === password || "Passwords don't match",
-              }}
-              render={({ field: { onChange, value, onBlur } }) => (
-                <TextInput
-                  label={t('retype_password_label')}
-                  secureTextEntry={true}
-                  style={styles.inputs}
-                  onChange={onChange}
-                  value={value}
-                  onBlur={onBlur}
-                />
-              )}
-            />
+              <Controller
+                control={control}
+                name={'password_confirmation'}
+                rules={{
+                  required: 'Password is required',
+                  minLength: {
+                    value: 6,
+                    message: 'Password must be at least 6 characters',
+                  },
+                  validate: value => value === password || "Passwords don't match",
+                }}
+                render={({ field: { onChange, value, onBlur } }) => (
+                  <TextInput
+                    label={t('retype_password_label')}
+                    secureTextEntry={true}
+                    style={styles.inputs}
+                    onChange={onChange}
+                    value={value}
+                    onBlur={onBlur}
+                  />
+                )}
+              />
+            </View>
+            <View style={styles.buttonWrapper}>
+              <Button text={t('submit_button')} onPress={handleSubmit(onSubmit, onError)} />
+              <Text style={styles.footerText} onPress={() => navigate('/login')}>
+                {t('already_have_account')}
+              </Text>
+            </View>
           </View>
-          <View style={styles.buttonWrapper}>
-            <Button text={t('submit_button')} onPress={handleSubmit(onSubmit, onError)} />
-            <Text style={styles.footerText} onPress={() => navigate('/login')}>
-              {t('already_have_account')}
-            </Text>
-          </View>
-        </View>
-      </WidthWrapper>
-    </View>
-</ImageBackground>
-
-);
+        </WidthWrapper>
+      </View>
+    </ImageBackground>
+  );
 }
 
-const styles = StyleSheet.create({
+const styles = EStyleSheet.create({
   background: {
     width: screenWidth,
     height: screenHeight,
@@ -161,36 +163,34 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   container: {
-    justifyContent: 'center',
+    justifyContent: 'space-evenly',
     alignItems: 'center',
-    gap: 20,
-    paddingVertical: 40,
+    paddingVertical: 60,
     backgroundColor: '#fff',
     borderRadius: 20,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.3,
     shadowRadius: 20,
+    minHeight: 650,
+  },
+  header: {
+    color: '#006fff',
+    fontSize: 60,
+    fontWeight: 'bold',
+    marginBottom: 40,
+  },
+  inputsWrapper: {
+    gap: 25,
   },
   inputs: {
     width: 400,
     borderRadius: 20,
   },
-  header: {
-    color: '#006fff',
-    fontSize: 50,
-    fontWeight: 'bold',
-    paddingBottom: 40,
-  },
-  inputsWrapper: {
-    flexDirection: 'column',
-    gap: 20,
-  },
   buttonWrapper: {
-    justifyContent: 'center',
+    marginTop: 30,
     alignItems: 'center',
-    paddingTop: 30,
-    gap: 10,
+    gap: 15,
   },
   footerText: {
     cursor: 'pointer',

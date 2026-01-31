@@ -49,7 +49,6 @@ export default function CarCard(props: CarProps) {
         queryClient.invalidateQueries({ queryKey: ['likes'] });
       },
       onError: (error: any) => {
-        console.log(error?.response?.data, error.status === 'rate_limit_error');
         toast.error(
           error?.response?.data?.status === 'rate_limit_error'
             ? error?.response?.data?.message

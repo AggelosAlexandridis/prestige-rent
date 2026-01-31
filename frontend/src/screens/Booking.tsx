@@ -68,7 +68,6 @@ export default function Booking() {
     params: { car_id: car_id },
     mutationOptions: {
       onSuccess: (result: any) => {
-        console.log(result);
         queryClient.invalidateQueries({ queryKey: ['cars'] });
         queryClient.invalidateQueries({ queryKey: ['bookings'] });
         navigate('/bookings');

@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, ImageBackground, Dimensions } from 'react-native';
+import { Dimensions, ImageBackground, Text, View } from 'react-native';
 import TextInput from '../components/TextInput';
 import { Controller, useForm } from 'react-hook-form';
 import WidthWrapper from '../components/WidthWrapper';
@@ -9,13 +9,13 @@ import CustomCheckbox from '../components/CustomCheckbox';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import loginImage from '../assets/IMG_4581.jpg';
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 const { height: screenHeight, width: screenWidth } = Dimensions.get('window');
 
 export default function Login() {
   const navigate = useNavigate();
   const { t } = useTranslation();
-
 
   const loginMut = useAppMutation({
     path: 'login',
@@ -57,64 +57,64 @@ export default function Login() {
     <ImageBackground source={loginImage} style={styles.background} resizeMode="cover">
       <View style={styles.overlay}>
         <WidthWrapper width={500}>
-        <View style={styles.container}>
-          <Text style={styles.header}>{t('login_header')}</Text>
-          <View style={styles.inputsWrapper}>
-            <Controller
-              control={control}
-              name={'emailOrUsername'}
-              rules={{ required: 'Email or Username is required' }}
-              render={({ field: { onChange, value, onBlur } }) => (
-                <TextInput
-                  label={t('email_label')}
-                  style={styles.inputs}
-                  onChange={onChange}
-                  value={value}
-                  onBlur={onBlur}
-                />
-              )}
-            />
+          <View style={styles.container}>
+            <Text style={styles.header}>{t('login_header')}</Text>
+            <View style={styles.inputsWrapper}>
+              <Controller
+                control={control}
+                name={'emailOrUsername'}
+                rules={{ required: 'Email or Username is required' }}
+                render={({ field: { onChange, value, onBlur } }) => (
+                  <TextInput
+                    label={t('email_label')}
+                    style={styles.inputs}
+                    onChange={onChange}
+                    value={value}
+                    onBlur={onBlur}
+                  />
+                )}
+              />
 
-            <Controller
-              control={control}
-              name={'password'}
-              rules={{ required: 'Password is required' }}
-              render={({ field: { onChange, value, onBlur } }) => (
-                <TextInput
-                  secureTextEntry={true}
-                  label={t('password_label')}
-                  style={styles.inputs}
-                  onChange={onChange}
-                  value={value}
-                  onBlur={onBlur}
-                />
-              )}
-            />
-            <Controller
-              control={control}
-              name={'rememberMe'}
-              render={({ field: { onChange, value } }) => (
-                <View style={styles.checkboxWrapper}>
-                  {/*TODO add translation*/}
-                  <CustomCheckbox value={value} onChange={onChange} label="Keep me logged in?" />
-                </View>
-              )}
-            />
+              <Controller
+                control={control}
+                name={'password'}
+                rules={{ required: 'Password is required' }}
+                render={({ field: { onChange, value, onBlur } }) => (
+                  <TextInput
+                    secureTextEntry={true}
+                    label={t('password_label')}
+                    style={styles.inputs}
+                    onChange={onChange}
+                    value={value}
+                    onBlur={onBlur}
+                  />
+                )}
+              />
+              <Controller
+                control={control}
+                name={'rememberMe'}
+                render={({ field: { onChange, value } }) => (
+                  <View style={styles.checkboxWrapper}>
+                    {/*TODO add translation*/}
+                    <CustomCheckbox value={value} onChange={onChange} label="Keep me logged in?" />
+                  </View>
+                )}
+              />
+            </View>
+            <View style={styles.buttonWrapper}>
+              <Button text={t('submit_button')} onPress={handleSubmit(onSubmit, onError)} />
+              <Text style={styles.footerText} onPress={() => navigate('/register')}>
+                {t('no_account')}
+              </Text>
+            </View>
           </View>
-          <View style={styles.buttonWrapper}>
-            <Button text={t('submit_button')} onPress={handleSubmit(onSubmit, onError)} />
-            <Text style={styles.footerText} onPress={() => navigate('/register')}>
-              {t('no_account')}
-            </Text>
-          </View>
-        </View>
-      </WidthWrapper>
-    </View>
+        </WidthWrapper>
+      </View>
     </ImageBackground>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = EStyleSheet.create({
   background: {
     width: screenWidth,
     height: screenHeight,
@@ -126,6 +126,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   container: {
+    justifyContent: 'space-evenly',
     alignItems: 'center',
     paddingVertical: 60,
     backgroundColor: '#fff',
@@ -134,6 +135,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.3,
     shadowRadius: 20,
+    minHeight: 650,
   },
   header: {
     color: '#006fff',
