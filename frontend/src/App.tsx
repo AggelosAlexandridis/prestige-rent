@@ -4,6 +4,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { asyncStoragePersister, queryClient } from './utils/Api';
 import { Toaster } from 'react-hot-toast';
+import './i18n';
 
 export default function App() {
   EStyleSheet.build({});

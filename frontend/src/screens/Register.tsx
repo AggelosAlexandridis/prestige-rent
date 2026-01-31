@@ -1,14 +1,19 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, ImageBackground, Dimensions } from 'react-native';
 import TextInput from '../components/TextInput';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import WidthWrapper from '../components/WidthWrapper';
 import Button from '../components/CustomButton';
 import { useAppMutation } from '../utils/Api';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import loginImage from '../assets/IMG_4581.jpg';
 import { toast } from 'react-hot-toast';
+
+const { height: screenHeight, width: screenWidth } = Dimensions.get('window');
 
 export default function Register() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const regMut = useAppMutation({
     path: 'register',
@@ -43,17 +48,15 @@ export default function Register() {
 
   const onError = (err: any) => {
     const firstError = Object.values(err)[0] as any;
-
     if (firstError?.message) {
       toast.error(`Registration failed: ${firstError.message}`);
     }
   };
 
   return (
-    <View>
-      <WidthWrapper width={500}>
-        <View style={styles.container}>
-          <Text style={styles.header}>{'Register'}</Text>
+    <ImageBackground source={loginImage} style={styles.background} resizeMode="cover">
+      <View style={styles.overlay}>
+          <Text style={styles.header}>{t('register_header')}</Text>
           <View style={styles.inputsWrapper}>
             <Controller
               control={control}
@@ -99,7 +102,7 @@ export default function Register() {
               }}
               render={({ field: { onChange, value, onBlur } }) => (
                 <TextInput
-                  label={'Password'}
+                  label={t('password_label')}
                   secureTextEntry={true}
                   style={styles.inputs}
                   onChange={onChange}
@@ -122,7 +125,7 @@ export default function Register() {
               }}
               render={({ field: { onChange, value, onBlur } }) => (
                 <TextInput
-                  label={'Retype password'}
+                  label={t('retype_password_label')}
                   secureTextEntry={true}
                   style={styles.inputs}
                   onChange={onChange}
@@ -133,27 +136,41 @@ export default function Register() {
             />
           </View>
           <View style={styles.buttonWrapper}>
-            <Button text={'Submit'} onPress={handleSubmit(onSubmit, onError)} />
+            <Button text={t('submit_button')} onPress={handleSubmit(onSubmit, onError)} />
             <Text style={styles.footerText} onPress={() => navigate('/login')}>
-              {'Already have an account? Login.'}
+              {t('already_have_account')}
             </Text>
           </View>
         </View>
       </WidthWrapper>
     </View>
-  );
+</ImageBackground>
+
+);
 }
 
 const styles = StyleSheet.create({
-  container: {
-    justifyContent: 'space-between',
+  background: {
+    width: screenWidth,
+    height: screenHeight,
+  },
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: 'gray',
+  },
+  container: {
+    justifyContent: 'center',
+    alignItems: 'center',
     gap: 20,
-    paddingVertical: 60,
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    boxShadow: '0 0 20px 5px rgba(0, 0, 0, 0.3)',
+    paddingVertical: 40,
+    backgroundColor: '#fff',
+    borderRadius: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.3,
+    shadowRadius: 20,
   },
   inputs: {
     width: 400,
@@ -161,19 +178,23 @@ const styles = StyleSheet.create({
   },
   header: {
     color: '#006fff',
-    fontSize: 70,
+    fontSize: 50,
     fontWeight: 'bold',
-    paddingBottom: 80,
+    paddingBottom: 40,
   },
   inputsWrapper: {
     flexDirection: 'column',
-    gap: 30,
+    gap: 20,
   },
   buttonWrapper: {
     justifyContent: 'center',
     alignItems: 'center',
-    paddingTop: 40,
+    paddingTop: 30,
     gap: 10,
   },
-  footerText: {},
+  footerText: {
+    cursor: 'pointer',
+    color: '#333',
+    fontWeight: '600',
+  },
 });

@@ -3,6 +3,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { useAppQuery } from '../utils/Api';
 import { useNavigate, useParams } from 'react-router-dom';
 import Config from '../utils/Config';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   title?: string;
@@ -21,6 +22,7 @@ function TextField(props: Props) {
 export default function Car() {
   const { car_id } = useParams();
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const car = useAppQuery({
     path: `cars/${car_id}`,
@@ -35,6 +37,7 @@ export default function Car() {
         <Image source={{ uri: car?.data?.path }} style={styles.carImage} />
         <View style={styles.infoGrid}>
           <View style={styles.col}>
+            {/*TODO add translations*/}
             <TextField title={'Brand: '} value={car?.data?.brand} />
             <TextField title={'Year: '} value={car?.data?.year} />
             <TextField title={'Transmission: '} value={car?.data?.transmission} />
@@ -58,7 +61,7 @@ export default function Car() {
           onPress={() => navigate('/bookings/new', { state: { car_id } })}
         >
           <Text selectable={false} style={styles.bookButtonText}>
-            {`Book now for ${car?.data?.hourly_price}€/hour`}
+            {`${t('book_now_for')} ${car?.data?.hourly_price}€/${t('hour')}`}
           </Text>
         </Pressable>
       </View>
