@@ -9,7 +9,7 @@ const __dirname = path.dirname(__filename);
 const authFile = path.join(__dirname, '../playwright-report/.auth/storage.json');
 
 setup('auth', async ({ page }) => {
-  await page.goto('http://localhost:5177/login');
+  await page.goto('http://localhost:5173/login');
   await page
     .locator('div')
     .filter({ hasText: /^Email or Username$/ })

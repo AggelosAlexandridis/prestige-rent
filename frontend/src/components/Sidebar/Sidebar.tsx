@@ -37,11 +37,16 @@ export default function Sidebar(props: Props) {
           {/*{account?.role === 'admin' && (*/}
           {/*  <SidebarButton uri={AdminIcon} onPress={() => navigate('admin/cars')} />*/}
           {/*)}*/}
-          <SidebarButton uri={CarIcon} onPress={() => navigate('cars')} />
-          <SidebarButton uri={CalendarIcon} onPress={() => navigate('bookings')} />
-          <SidebarButton uri={LikeIcon} onPress={() => navigate('liked')} />
+          <SidebarButton label={'cars'} uri={CarIcon} onPress={() => navigate('cars')} />
+          <SidebarButton
+            label={'bookings'}
+            uri={CalendarIcon}
+            onPress={() => navigate('bookings')}
+          />
+          <SidebarButton label={'liked'} uri={LikeIcon} onPress={() => navigate('liked')} />
           {!props.hideFilters && (
             <SidebarButton
+              label={'filters'}
               isSelected={props.filtersVisible}
               uri={FilterIcon}
               onPress={() => props.setFiltersVisible(!props.filtersVisible)}
@@ -50,17 +55,24 @@ export default function Sidebar(props: Props) {
         </View>
         <View style={styles.section}>
           <SidebarButton
+            label={'notifications'}
             uri={notificationsData?.length > 0 ? NotificationsIcon : NotificationsEmptyIcon}
             onPress={() => {}}
           />
           <SidebarButton
+            label={'settings'}
             uri={SettingsIcon}
             onPress={() => {
               navigate('settings');
               props.setFiltersVisible(false);
             }}
           />
-          <SidebarButton uri={LogoutIcon} hideSelected={true} onPress={() => logout()} />
+          <SidebarButton
+            label={'logout'}
+            uri={LogoutIcon}
+            hideSelected={true}
+            onPress={() => logout()}
+          />
         </View>
       </View>
       {props.filtersVisible && (

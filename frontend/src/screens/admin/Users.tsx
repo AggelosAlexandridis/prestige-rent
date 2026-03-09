@@ -129,7 +129,11 @@ export default function AdminUsers() {
         keyExtractor={item => item.id}
         renderItem={({ item, index }) => <UserItem item={item} index={index} />}
       />
-      <Pressable style={styles.addButton} onPress={() => navigate('/admin/users/new')}>
+      <Pressable
+        aria-label={'addButton'}
+        style={styles.addButton}
+        onPress={() => navigate('/admin/users/new')}
+      >
         <Image source={{ uri: AddIcon }} style={styles.addImage} />
       </Pressable>
     </View>

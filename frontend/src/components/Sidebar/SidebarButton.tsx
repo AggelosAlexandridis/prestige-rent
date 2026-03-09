@@ -8,11 +8,13 @@ export default function SidebarButton({
   onPress,
   hideSelected,
   isSelected = false,
+  label,
 }: {
   uri: string;
   onPress: () => void;
   hideSelected?: boolean;
   isSelected?: boolean;
+  label?: string;
 }) {
   const [hover, setHover] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -33,6 +35,7 @@ export default function SidebarButton({
             backgroundColor: Config.HOVER_COLOR,
           },
       ]}
+      aria-label={label || 'button'}
       onPress={() => {
         onPress();
         setFocused(false);
