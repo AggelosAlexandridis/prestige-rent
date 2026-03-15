@@ -59,7 +59,7 @@ frontend_build:
       git fetch origin;
       git reset --hard origin/master;
       rm -rf node_modules dist .vite;
-      yarn install --frozen-lockfile;
+      yarn install;
       yarn build;
       "
 
