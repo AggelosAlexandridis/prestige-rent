@@ -65,7 +65,6 @@ function UserItem({ item, index }: { item: any; index: number }) {
 
   return (
     <>
-      {' '}
       <Pressable
         key={index}
         style={styles.item}

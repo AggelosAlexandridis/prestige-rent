@@ -21,6 +21,7 @@ import AdminUser from '../screens/admin/User';
 import Profile from '../screens/Profile';
 import ResetPassword from '../screens/ResetPassword';
 import Booking from '../screens/Booking';
+import Cards from '../screens/Cards';
 
 type JwtPayload = {
   exp: number;
@@ -176,6 +177,12 @@ export default function Router() {
             </Route>
             <Route element={<NavbarLayout queries={[['account']]} />}>
               <Route path="/settings/password-reset" element={<ResetPassword />} />
+            </Route>
+            <Route element={<NavbarLayout queries={[['preferences']]} />}>
+              <Route path="/settings/preferences" element={<ResetPassword />} />
+            </Route>
+            <Route element={<NavbarLayout queries={[['cards']]} />}>
+              <Route path="/settings/cards" element={<Cards />} />
             </Route>
 
             {/* ===== Admin ===== */}

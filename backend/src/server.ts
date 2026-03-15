@@ -93,7 +93,7 @@ async function startServer() {
     await instance.register(rateLimit, {
       max: 4,
       timeWindow: '1 minute',
-      skip: req => req.method === 'OPTIONS',
+      skip: (req: any) => req.method === 'OPTIONS',
       keyGenerator: (req: any) => req.user?.id ?? req.ip,
       errorResponseBuilder: (req, context) => ({
         status: 'rate_limit_error',
@@ -108,7 +108,7 @@ async function startServer() {
     await instance.register(rateLimit, {
       max: 4,
       timeWindow: '1 minute',
-      skip: req => req.method === 'OPTIONS',
+      skip: (req: any) => req.method === 'OPTIONS',
       keyGenerator: (req: any) => req.user?.id ?? req.ip,
       errorResponseBuilder: (req, context) => ({
         status: 'rate_limit_error',
@@ -123,7 +123,7 @@ async function startServer() {
     await instance.register(rateLimit, {
       max: 20,
       timeWindow: '1 minute',
-      skip: req => req.method === 'OPTIONS',
+      skip: (req: any) => req.method === 'OPTIONS',
       keyGenerator: (req: any) => req.user?.id ?? req.ip,
       errorResponseBuilder: (req, context) => ({
         status: 'rate_limit_error',

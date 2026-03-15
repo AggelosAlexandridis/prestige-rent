@@ -21,16 +21,16 @@ export default function DeleteConfirmationPopup(props: Props) {
           <Text style={styles.secondaryText}>{'Are you sure you want to proceed?'}</Text>
           <View style={styles.buttonWrapper}>
             <Pressable
-              style={[styles.button, { backgroundColor: 'red' }]}
-              onPress={() => props?.onConfirmation()}
-            >
-              <Text style={[styles.buttonText, { color: 'white' }]}>{'Confirm'}</Text>
-            </Pressable>
-            <Pressable
               style={[styles.button, { backgroundColor: Config.ACCENT_COLOR }]}
               onPress={() => props?.onClose()}
             >
               <Text style={styles.buttonText}>{'Cancel'}</Text>
+            </Pressable>
+            <Pressable
+              style={[styles.button, { backgroundColor: 'red' }]}
+              onPress={() => props?.onConfirmation()}
+            >
+              <Text style={[styles.buttonText, { color: 'white' }]}>{'Confirm'}</Text>
             </Pressable>
           </View>
         </View>
