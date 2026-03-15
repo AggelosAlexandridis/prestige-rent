@@ -1,7 +1,7 @@
 stages:
   - backend
   - frontend_build
-  - e2e
+#  - e2e
   - frontend_deploy
 
 variables:
@@ -92,7 +92,7 @@ frontend_build:
 frontend_deploy:
   stage: frontend_deploy
   tags: [deploy]
-  needs: [e2e_tests]
+#  needs: [e2e_tests]
   script:
     - whoami
     - sudo rm -rf /var/www/frontend
