@@ -6,8 +6,9 @@ import Config from '../utils/Config';
 import { Controller, useForm } from 'react-hook-form';
 import DateRangePicker from '../components/DatePicker.web';
 import LocationAutocompleteField from '../components/LocationAutocompleteField';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 
 function getHoursDifference(range?: [Date, Date]): number {
   if (!range || !range[0] || !range[1]) return 0;
@@ -23,14 +24,18 @@ type FormData = {
 };
 
 export default function Booking() {
+  const { t } = useTranslation();
   const { booking_id } = useParams();
+  const booked = booking_id !== 'new';
   const location = useLocation();
   const car_id = location.state?.car_id;
   const navigate = useNavigate();
 
+  const [carData, setCarData] = useState(undefined);
+
   const { control, handleSubmit, watch, reset } = useForm<FormData>({
     defaultValues: {
-      range: [new Date(), null],
+      range: [new Date(), null] as unknown as [Date, Date],
       pickupLocation: '',
       dropoffLocation: '',
     },
@@ -43,25 +48,33 @@ export default function Booking() {
     },
   });
 
-  const bookingReady = !booking_id || booking?.data;
-
-  // TODO fix loading from the bookings tab
   useEffect(() => {
-    if (bookingReady && booking?.data) {
-      reset({
-        range: [new Date(booking.data.from_date), new Date(booking.data.to_date)],
-        pickupLocation: booking.data.pickup_location?.formattedAddress || '',
-        dropoffLocation: booking.data.dropoff_location?.formattedAddress || '',
-      });
-    }
-  }, [bookingReady, booking?.data, reset]);
+    if (!booking?.data) return;
+
+    console.log('from:', booking.data.from_date, '→', new Date(booking.data.from_date));
+    console.log('to:  ', booking.data.to_date, '→', new Date(booking.data.to_date));
+
+    reset({
+      range: [new Date(booking.data.from_date), new Date(booking.data.to_date)],
+      pickupLocation: booking.data.pickup_location?.formattedAddress || '',
+      dropoffLocation: booking.data.dropoff_location?.formattedAddress || '',
+    });
+  }, [booking?.data]);
 
   const car = useAppQuery({
     path: `cars/${car_id}`,
     queryOptions: {
-      enabled: !booking_id,
+      enabled: !booked,
     },
   });
+
+  useEffect(() => {
+    if (booked) {
+      setCarData(booking?.data?.car);
+    } else {
+      setCarData(car?.data);
+    }
+  }, [car, booking, booking_id]);
 
   const bookingMut = useAppMutation({
     path: '/bookings',
@@ -84,7 +97,7 @@ export default function Booking() {
       to_date: data.range[1],
       pickup_location: data.pickupLocation,
       dropoff_location: data.dropoffLocation,
-      price: (getHoursDifference(data.range) * Number(car?.data?.hourly_price)).toFixed(2),
+      price: (getHoursDifference(data.range) * Number(carData?.hourly_price)).toFixed(2),
     });
   };
 
@@ -97,10 +110,8 @@ export default function Booking() {
   return (
     <View style={styles.container}>
       <View style={styles.innerContainer}>
-        <Text style={styles.title}>
-          {`${car?.data?.brand} ${car?.data?.model} - ${car?.data?.year}`}
-        </Text>
-        <Image source={{ uri: car?.data?.path }} style={styles.carImage} />
+        <Text style={styles.title}>{`${carData?.brand} ${carData?.model} - ${carData?.year}`}</Text>
+        <Image source={{ uri: carData?.path }} style={styles.carImage} />
 
         <View style={styles.infoGrid}>
           <Controller
@@ -108,8 +119,9 @@ export default function Booking() {
             name="range"
             render={({ field: { value, onChange } }) => (
               <View style={styles.dateRange}>
-                <Text style={styles.dateRangeText}>Book from...</Text>
+                <Text style={styles.dateRangeText}>{`${t('book_from')}...`}</Text>
                 <DateRangePicker
+                  viewMode={!!booked}
                   value={{ startDate: value[0], endDate: value[1] }}
                   onChange={({ startDate, endDate }) => onChange([startDate, endDate])}
                 />
@@ -124,7 +136,7 @@ export default function Booking() {
               <LocationAutocompleteField
                 value={value}
                 onChange={onChange}
-                label="Pickup Location"
+                label={t('pickup_location')}
                 placeholder="Enter pickup address"
                 style={styles.locationInput}
               />
@@ -138,7 +150,7 @@ export default function Booking() {
               <LocationAutocompleteField
                 value={value}
                 onChange={onChange}
-                label="Drop-off Location"
+                label={t('dropoff_location')}
                 placeholder="Enter drop-off address"
                 style={styles.locationInput}
               />
@@ -147,13 +159,22 @@ export default function Booking() {
         </View>
 
         <Pressable
-          style={[styles.bookButton, !isFormValid && { backgroundColor: Config.DISABLE_COLOR }]}
+          style={[
+            styles.bookButton,
+            (!isFormValid || !!booked) && { backgroundColor: Config.DISABLE_COLOR },
+          ]}
           onPress={handleSubmit(onSubmit)}
-          disabled={!isFormValid}
+          disabled={!isFormValid || !!booked}
         >
-          <Text selectable={false} style={styles.bookButtonText}>
-            {`Book now ${!isFormValid ? '' : `for ${(getHoursDifference(watchedRange) * Number(car?.data?.hourly_price)).toFixed(2)}€`}`}
-          </Text>
+          {!booked ? (
+            <Text selectable={false} style={styles.bookButtonText}>
+              {`${!isFormValid ? t('book_now') : `${t('book_now_for')} ${(getHoursDifference(watchedRange) * Number(carData?.hourly_price)).toFixed(2)}€`}`}
+            </Text>
+          ) : (
+            <Text selectable={false} style={styles.bookButtonText}>
+              {`${t('booked_for')} ${booking?.data?.booking_price}€`}
+            </Text>
+          )}
         </Pressable>
       </View>
     </View>
@@ -219,6 +240,6 @@ const styles = EStyleSheet.create({
   },
   bookButtonText: {
     color: '#FFFFFF',
-    fontSize: 20,
+    fontSize: 18,
   },
 });

@@ -323,7 +323,6 @@ export default function AdminCar() {
                 value={value}
                 viewMode={viewMode}
                 multiple={true}
-                //TODO make it take multiple values
               />
             )}
           />
@@ -338,8 +337,6 @@ export default function AdminCar() {
                 value={value}
                 viewMode={viewMode}
                 multiple={true}
-
-                //TODO make it take multiple values
               />
             )}
           />

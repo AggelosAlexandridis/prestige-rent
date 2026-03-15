@@ -9,6 +9,7 @@ import Popup from '../components/popups/Popup';
 import { toast } from 'react-hot-toast';
 import DeleteIcon from '../assets/trash.svg';
 import DeleteConfirmationPopup from '../components/popups/DeleteConfirmationPopup';
+import { useTranslation } from 'react-i18next';
 
 interface CardType {
   id: number;
@@ -129,6 +130,7 @@ const cardStyles = EStyleSheet.create({
 });
 
 export default function Cards() {
+  const { t } = useTranslation();
   const [editCard, setEditCard] = useState(undefined);
 
   const cards = useAppQuery({ path: 'cards' });
@@ -197,7 +199,7 @@ export default function Cards() {
   return (
     <>
       <View style={styles.container}>
-        <Text style={styles.title}>Cards</Text>
+        <Text style={styles.title}>{t('cards')}</Text>
         <FlatList
           refreshing={cards.isPending}
           style={styles.list}

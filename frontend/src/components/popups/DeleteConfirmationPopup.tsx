@@ -2,6 +2,7 @@ import Popup from './Popup';
 import { Pressable, Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Config from '../../utils/Config';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   onClose: () => void;
@@ -10,27 +11,29 @@ interface Props {
 }
 
 export default function DeleteConfirmationPopup(props: Props) {
+  const { t } = useTranslation();
+
   return (
     <Popup
       onClose={props?.onClose}
       isVisible={props?.isVisible}
       popupContext={
         <View style={styles.container}>
-          <Text style={styles.title}>{'Caution!'}</Text>
-          <Text style={styles.primaryText}>{'You are about to delete an item.'}</Text>
-          <Text style={styles.secondaryText}>{'Are you sure you want to proceed?'}</Text>
+          <Text style={styles.title}>{t('caution_title')}</Text>
+          <Text style={styles.primaryText}>{t('caution_primary_text')}</Text>
+          <Text style={styles.secondaryText}>{t('caution_secondary_text')}</Text>
           <View style={styles.buttonWrapper}>
             <Pressable
               style={[styles.button, { backgroundColor: Config.ACCENT_COLOR }]}
               onPress={() => props?.onClose()}
             >
-              <Text style={styles.buttonText}>{'Cancel'}</Text>
+              <Text style={styles.buttonText}>{t('cancel')}</Text>
             </Pressable>
             <Pressable
               style={[styles.button, { backgroundColor: 'red' }]}
               onPress={() => props?.onConfirmation()}
             >
-              <Text style={[styles.buttonText, { color: 'white' }]}>{'Confirm'}</Text>
+              <Text style={[styles.buttonText, { color: 'white' }]}>{t('confirm')}</Text>
             </Pressable>
           </View>
         </View>
@@ -53,7 +56,7 @@ const styles = EStyleSheet.create({
   },
   button: {
     padding: 10,
-    width: 100,
+    width: 120,
     alignItems: 'center',
     borderRadius: 8,
   },

@@ -12,7 +12,7 @@ interface Props {
 
 function TextField(props: Props) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 5 }}>
       <Text style={styles.titleText}>{props?.title}</Text>
       <Text style={styles.valueText}>{props?.value || '-'}</Text>
     </View>
@@ -37,19 +37,26 @@ export default function Car() {
         <Image source={{ uri: car?.data?.path }} style={styles.carImage} />
         <View style={styles.infoGrid}>
           <View style={styles.col}>
-            {/*TODO add translations*/}
-            <TextField title={'Brand: '} value={car?.data?.brand} />
-            <TextField title={'Year: '} value={car?.data?.year} />
-            <TextField title={'Transmission: '} value={car?.data?.transmission} />
-            <TextField title={'Seats: '} value={car?.data?.seats} />
-            <TextField title={'Millage: '} value={car?.data?.millage} />
+            <TextField title={t('car_brand')} value={car?.data?.brand} />
+            <TextField title={t('car_year')} value={car?.data?.year} />
+            <TextField title={t('car_transmission')} value={car?.data?.transmission} />
+            <TextField title={t('car_seats')} value={car?.data?.seats} />
+            <TextField title={t('car_millage')} value={car?.data?.millage} />
+            <TextField
+              title={t('car_fuel_types')}
+              value={car?.data?.fuel_types?.map((i: any) => i?.fuel_type)?.join(', ')}
+            />
           </View>
           <View style={styles.col}>
-            <TextField title={'Model: '} value={car?.data?.model} />
-            <TextField title={'Horsepower: '} value={car?.data?.horsepower} />
-            <TextField title={'Aspiration: '} value={car?.data?.aspiration} />
-            <TextField title={'Color: '} value={car?.data?.color} />
-            <TextField title={'License Plate: '} value={car?.data?.license_plate} />
+            <TextField title={t('car_model')} value={car?.data?.model} />
+            <TextField title={t('car_hp')} value={car?.data?.horsepower} />
+            <TextField title={t('car_aspiration')} value={car?.data?.aspiration} />
+            <TextField title={t('car_color')} value={car?.data?.color} />
+            <TextField title={t('car_license_plate')} value={car?.data?.license_plate} />
+            <TextField
+              title={t('car_type_category')}
+              value={car?.data?.categories?.map((i: any) => i?.category)?.join(', ')}
+            />
           </View>
         </View>
 
@@ -61,7 +68,8 @@ export default function Car() {
           onPress={() => navigate('/bookings/new', { state: { car_id } })}
         >
           <Text selectable={false} style={styles.bookButtonText}>
-            {`${t('book_now_for')} ${car?.data?.hourly_price}€/${t('hour')}`}
+            {`${t('book_now_for')}\n`}
+            {`${car?.data?.hourly_price}€ /${t('hour')}`}
           </Text>
         </Pressable>
       </View>
@@ -76,8 +84,8 @@ const styles = EStyleSheet.create({
     padding: 20,
   },
   innerContainer: {
-    width: 550,
-    height: 700,
+    width: 600,
+    height: 730,
     borderWidth: 1,
     borderColor: '#c8c8c8',
     flexDirection: 'column',
@@ -92,7 +100,7 @@ const styles = EStyleSheet.create({
     alignSelf: 'center',
   },
   carImage: {
-    height: 250,
+    height: 230,
     width: '100%',
     resizeMode: 'contain',
     marginVertical: 40,
@@ -108,7 +116,7 @@ const styles = EStyleSheet.create({
   },
   bookButtonText: {
     color: '#FFFFFF',
-    fontSize: 20,
+    fontSize: 18,
   },
   infoGrid: {
     width: '100%',
@@ -120,7 +128,8 @@ const styles = EStyleSheet.create({
   col: {
     flexDirection: 'column',
     gap: 20,
-    paddingHorizontal: 40,
+    paddingHorizontal: 30,
+    flexShrink: 1,
   },
   titleText: {
     fontSize: 14,

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Text, View } from 'react-native';
 import Flatpickr from 'react-flatpickr';
 import 'flatpickr/dist/flatpickr.min.css';
@@ -8,6 +8,7 @@ type Props = {
   onChange?: (range: { startDate?: Date; endDate?: Date }) => void;
   placeholderStart?: string;
   placeholderEnd?: string;
+  viewMode?: boolean;
 };
 
 export default function DateRangeBoxes({
@@ -15,9 +16,10 @@ export default function DateRangeBoxes({
   onChange,
   placeholderStart = 'Start date',
   placeholderEnd = 'End date',
+  viewMode = false,
 }: Props) {
-  const [startDate, setStartDate] = useState<Date | undefined>(value?.startDate);
-  const [endDate, setEndDate] = useState<Date | undefined>(value?.endDate);
+  const startDate = value?.startDate;
+  const endDate = value?.endDate;
 
   const baseOptions = useMemo(
     () => ({
@@ -54,6 +56,7 @@ export default function DateRangeBoxes({
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <View style={boxStyle}>
         <Flatpickr
+          disabled={viewMode}
           value={startDate}
           options={{
             ...baseOptions,
@@ -64,10 +67,8 @@ export default function DateRangeBoxes({
           style={inputStyle}
           onChange={(dates: Date[]) => {
             const nextStart = dates?.[0];
-            setStartDate(nextStart);
 
             if (nextStart && endDate && nextStart > endDate) {
-              setEndDate(undefined);
               onChange?.({ startDate: nextStart, endDate: undefined });
               return;
             }
@@ -81,6 +82,7 @@ export default function DateRangeBoxes({
 
       <View style={boxStyle}>
         <Flatpickr
+          disabled={viewMode}
           value={endDate}
           options={{
             ...baseOptions,
@@ -90,10 +92,8 @@ export default function DateRangeBoxes({
           style={inputStyle}
           onChange={(dates: Date[]) => {
             const nextEnd = dates?.[0];
-            setEndDate(nextEnd);
 
             if (nextEnd && startDate && nextEnd < startDate) {
-              setStartDate(undefined);
               onChange?.({ startDate: undefined, endDate: nextEnd });
               return;
             }

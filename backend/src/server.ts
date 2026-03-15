@@ -13,13 +13,13 @@ import account from './routes/account';
 import cars from './routes/client/cars';
 import likes from './routes/client/likes';
 import cards from './routes/client/cards';
-import bookings from './routes/client/bookings';
 import adminCars from './routes/admin/adminCars';
 import uploadRoutes from './routes/upload';
 import adminUsers from './routes/admin/adminUsers';
 import placesRoutes from './routes/places';
 import { eventsRoute } from './routes/events';
 import './cron/cleanupBookings';
+import bookings from './routes/client/bookings';
 
 async function startServer() {
   const fastify = Fastify({ logger: true });
@@ -79,6 +79,7 @@ async function startServer() {
   // Client routes
   await fastify.register(cars, { prefix: '/api/cars' });
   await fastify.register(cards, { prefix: '/api/cards' });
+  await fastify.register(bookings, { prefix: '/api/bookings' });
 
   // Admin routes
   await fastify.register(adminCars, { prefix: '/api/admin/cars' });
@@ -100,23 +101,24 @@ async function startServer() {
         message: `Too many uploads. Try again in ${Math.ceil(context.ttl / 1000)}s`,
       }),
     });
-    await fastify.register(uploadRoutes, { prefix: '/api/upload' });
+    await instance.register(uploadRoutes, { prefix: '/api/upload' });
   });
 
-  // user bookings
-  await fastify.register(async instance => {
-    await instance.register(rateLimit, {
-      max: 4,
-      timeWindow: '1 minute',
-      skip: (req: any) => req.method === 'OPTIONS',
-      keyGenerator: (req: any) => req.user?.id ?? req.ip,
-      errorResponseBuilder: (req, context) => ({
-        status: 'rate_limit_error',
-        message: `Too many bookings. Try again in ${Math.ceil(context.ttl / 1000)}s`,
-      }),
-    });
-    await fastify.register(bookings, { prefix: '/api/bookings' });
-  });
+  // // user bookings
+  // await fastify.register(async instance => {
+  //   await instance.register(rateLimit, {
+  //     max: 4,
+  //     timeWindow: '1 minute',
+  //     skip: (req: any) => req.method !== 'POST',
+  //     keyGenerator: (req: any) => `${req.user?.id ?? req.ip}-POST`,
+  //     errorResponseBuilder: (req, context) => ({
+  //       statusCode: 429,
+  //       status: 'rate_limit_error',
+  //       message: `Too many bookings. Try again in ${Math.ceil(context.ttl / 1000)}s`,
+  //     }),
+  //   });
+  //   await instance.register(bookings, { prefix: '/api/bookings' });
+  // });
 
   // user likes
   await fastify.register(async instance => {
@@ -130,7 +132,7 @@ async function startServer() {
         message: `Too many likes. Try again in ${Math.ceil(context.ttl / 1000)}s`,
       }),
     });
-    await fastify.register(likes, { prefix: '/api/likes' });
+    await instance.register(likes, { prefix: '/api/likes' });
   });
 
   fastify.ready(err => {

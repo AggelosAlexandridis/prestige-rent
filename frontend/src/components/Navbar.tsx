@@ -40,7 +40,6 @@ export default function Navbar(props: Props) {
       </Pressable>
       <Text>{props?.title || ''}</Text>
       {props?.showSearch && (
-        //@ts-ignore
         <TextInput
           style={styles.input}
           labelStyle={{ color: '#000' }}

@@ -1,5 +1,5 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { prismaClient } from '../../utils/db';
+import { BASE_URL, prismaClient } from '../../utils/db';
 import { allowRoles } from '../../utils/authorize';
 
 export default async function bookings(fastify: FastifyInstance) {
@@ -61,7 +61,15 @@ export default async function bookings(fastify: FastifyInstance) {
         return res.status(404).send({ status: 'error', message: 'Car not found.' });
       }
 
-      return res.send({ status: 'success', data });
+      const bookingData = {
+        ...data,
+        car: {
+          ...data.car,
+          path: `${BASE_URL}/uploads/cars/${data?.car?.path}`,
+        },
+      };
+
+      return res.send({ status: 'success', data: bookingData });
     }
   );
 

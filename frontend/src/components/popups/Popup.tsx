@@ -1,6 +1,7 @@
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ReactNode } from 'react';
 import Config from '../../utils/Config';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   onClose: () => void;
@@ -11,6 +12,8 @@ interface Props {
 }
 
 export default function Popup(props: Props) {
+  const { t } = useTranslation();
+
   return (
     <Modal transparent visible={props.isVisible} animationType="fade">
       <Pressable style={styles.overlay} onPress={props.onClose}>
@@ -22,7 +25,7 @@ export default function Popup(props: Props) {
                 style={[styles.button, { backgroundColor: 'red' }]}
                 onPress={() => props.onClose()}
               >
-                <Text style={styles.buttonText}>Cancel</Text>
+                <Text style={styles.buttonText}>{t('cancel')}</Text>
               </Pressable>
             )}
             {typeof props?.onSave === 'function' && (
@@ -30,7 +33,7 @@ export default function Popup(props: Props) {
                 style={[styles.button, { backgroundColor: Config.PRIMARY_COLOR }]}
                 onPress={props?.onSave}
               >
-                <Text style={styles.buttonText}>Submit</Text>
+                <Text style={styles.buttonText}>{t('submit')}</Text>
               </Pressable>
             )}
           </View>

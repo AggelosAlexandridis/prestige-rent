@@ -11,7 +11,7 @@ interface Props extends TextInputProps {
   label: string;
   value: any;
   onChange: (value: any) => void;
-  onBlur: () => void;
+  onBlur?: () => void;
   icon?: React.ReactNode;
   rightIcon?: React.ReactNode;
   showClear?: boolean;

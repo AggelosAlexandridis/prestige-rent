@@ -10,6 +10,7 @@ import useAccount from '../../hooks/Account';
 import DeleteConfirmationPopup from '../../components/popups/DeleteConfirmationPopup';
 import { useState } from 'react';
 import { toast } from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 
 function LabeledText({ label, text }: { label: string; text: string }) {
   return (
@@ -111,6 +112,7 @@ function UserItem({ item, index }: { item: any; index: number }) {
 
 export default function AdminUsers() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const users = useAppQuery({
     path: 'admin/users',
@@ -118,7 +120,7 @@ export default function AdminUsers() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>{'Users'}</Text>
+      <Text style={styles.title}>{t('users')}</Text>
       <FlatList
         refreshing={users.isPending}
         scrollEnabled={true}

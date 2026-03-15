@@ -22,6 +22,7 @@ import Profile from '../screens/Profile';
 import ResetPassword from '../screens/ResetPassword';
 import Booking from '../screens/Booking';
 import Cards from '../screens/Cards';
+import Preferences from '../screens/Preferences';
 
 type JwtPayload = {
   exp: number;
@@ -159,18 +160,18 @@ export default function Router() {
             {/* Client + Admin */}
             <Route path="/" element={<Cars />} />
             <Route path="/cars" element={<Cars />} />
+            <Route path="/liked" element={<Liked />} />
+          </Route>
+          <Route element={<AppLayout hideFilters={true} />}>
             <Route path="/bookings" element={<Bookings />} />
             <Route element={<NavbarLayout queries={[['bookings']]} />}>
               <Route path="/bookings/:booking_id" element={<Booking />} />
             </Route>
-            <Route path="/liked" element={<Liked />} />
 
-            {/* Car details with navbar */}
             <Route element={<NavbarLayout queries={[['cars'], ['car']]} />}>
               <Route path="/cars/:car_id" element={<Car />} />
             </Route>
-          </Route>
-          <Route element={<AppLayout hideFilters={true} />}>
+
             <Route path="/settings" element={<Settings />} />
             <Route element={<NavbarLayout queries={[['account']]} showViewMode={true} />}>
               <Route path="/settings/profile" element={<Profile />} />
@@ -179,7 +180,7 @@ export default function Router() {
               <Route path="/settings/password-reset" element={<ResetPassword />} />
             </Route>
             <Route element={<NavbarLayout queries={[['preferences']]} />}>
-              <Route path="/settings/preferences" element={<ResetPassword />} />
+              <Route path="/settings/preferences" element={<Preferences />} />
             </Route>
             <Route element={<NavbarLayout queries={[['cards']]} />}>
               <Route path="/settings/cards" element={<Cards />} />
