@@ -108,6 +108,7 @@ const styles = EStyleSheet.create({
   headerText: {
     fontWeight: 'bold',
     fontSize: 30,
+    color: 'white',
   },
   itemContainer: {
     padding: 20,

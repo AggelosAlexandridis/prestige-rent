@@ -24,9 +24,6 @@
   "car_singular": "car",
   "car_plural": "cars",
   "to_rent": "to rent!",
-  "home_welcome": "Welcome",
-  "go_to_login": "Go to Login",
-  "go_to_register": "Go to Register",
   "no_liked_cars": "No liked cars yet",
   "liked": "liked"
 }

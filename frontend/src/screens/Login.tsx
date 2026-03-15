@@ -95,7 +95,6 @@ export default function Login() {
                 name={'rememberMe'}
                 render={({ field: { onChange, value } }) => (
                   <View style={styles.checkboxWrapper}>
-                    {/*TODO add translation*/}
                     <CustomCheckbox value={value} onChange={onChange} label="Keep me logged in?" />
                   </View>
                 )}
