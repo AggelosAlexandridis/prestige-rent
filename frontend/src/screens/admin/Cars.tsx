@@ -46,7 +46,11 @@ export default function AdminCars() {
         keyExtractor={item => item.id}
         renderItem={({ item, index }) => <CarCard item={item} index={index} fromAdmin={true} />}
       />
-      <Pressable style={styles.addButton} onPress={() => navigate('/admin/cars/new')}>
+      <Pressable
+        aria-label={'addButton'}
+        style={styles.addButton}
+        onPress={() => navigate('/admin/cars/new')}
+      >
         <Image source={{ uri: AddIcon }} style={styles.addImage} />
       </Pressable>
     </View>
