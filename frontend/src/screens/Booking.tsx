@@ -51,9 +51,6 @@ export default function Booking() {
   useEffect(() => {
     if (!booking?.data) return;
 
-    console.log('from:', booking.data.from_date, '→', new Date(booking.data.from_date));
-    console.log('to:  ', booking.data.to_date, '→', new Date(booking.data.to_date));
-
     reset({
       range: [new Date(booking.data.from_date), new Date(booking.data.to_date)],
       pickupLocation: booking.data.pickup_location?.formattedAddress || '',

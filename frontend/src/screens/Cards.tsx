@@ -183,8 +183,7 @@ export default function Cards() {
   });
 
   const onSave = (data: any) => {
-    console.log('DATA', data);
-    if (!!editCard) {
+    if (Object.keys(editCard)?.length) {
       editCardMutation.mutate(data);
     } else {
       addCardMutation.mutate(data);
@@ -192,7 +191,6 @@ export default function Cards() {
   };
 
   useEffect(() => {
-    console.log('DAD', editCard);
     reset(editCard);
   }, [editCard]);
 
@@ -209,7 +207,6 @@ export default function Cards() {
           renderItem={({ item, index }) => (
             <Pressable
               onPress={() => {
-                console.log('ITEM', item);
                 setEditCard(item);
               }}
             >
