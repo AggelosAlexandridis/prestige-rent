@@ -3,3 +3,8 @@
 /frontend/package-lock.json
 /frontend/test-results
 /.idea/dataSources.xml
+/frontend/playwright-report/
+/backend/generated/
+/.idea/
+/frontend/.yarn/
+/.idea/
