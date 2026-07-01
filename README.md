@@ -1,6 +1,6 @@
 # PRESTIGE RENTING
 
-A prestige car renting app!
+A prestige car renting app made for a uni project!
 
 # HOW TO RUN
 
